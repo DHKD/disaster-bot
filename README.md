@@ -1,0 +1,38 @@
+# 재난 알림 디스코드 봇
+
+전세계 규모 4 이상 지진, 쓰나미 전문, 화산 활동, 그리고 국내 지진·재난문자를
+디스코드 채널에 자동으로 올려 주는 봇입니다.
+
+| 소스 | 내용 | 주기 |
+|---|---|---|
+| `usgs` | USGS 전세계 지진 (기본 M4.0+). 규모 0.3 이상 수정, PAGER 등급 변경, 쓰나미 플래그 추가 시 `[갱신]` 재게시 | 30초 |
+| `tsunami` | NOAA PTWC(태평양) · NTWC(북미) 쓰나미 전문 — 원문 텍스트 포함 | 60초 |
+| `volcano_usgs` | USGS 화산 통보 (VAN/VONA, 정보 성명, 상황 보고) | 5분 |
+| `volcano` | 스미스소니언 GVP / USGS 주간 전세계 화산활동 보고 | 10분 |
+| `gdacs` | GDACS 전세계 재난 (쓰나미·화산·태풍·홍수·산불, 기본 주황 등급 이상) | 5분 |
+| `kma` | 기상청 국내 지진 (규모 2.0 이상 전부) | 60초 |
+| `korea_sms` | 행정안전부 재난문자 (국민안전24) — 전국, 모든 재난 유형 | 60초 |
+
+API 키는 필요 없습니다. 디스코드 웹훅 URL(또는 봇 토큰)만 있으면 됩니다.
+
+## 실행
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env      # DISCORD_WEBHOOK_URL 입력
+python3 bot.py
+```
+
+- 디스코드에 보내지 않고 화면으로만 확인: `DRY_RUN=1 BACKFILL=2 python3 bot.py --once`
+- 첫 실행 때는 과거 정보를 쏟아내지 않도록 기존 항목을 건너뛰고, 그 뒤 새로 나온 것만 올립니다
+  (`BACKFILL=N`으로 최근 N건 게시 가능). 이미 올린 항목은 `state.json`에 기록됩니다.
+- 24시간 돌리려면 항상 켜져 있는 서버가 필요합니다. `disaster-bot.service`(systemd) 예시 참고.
+- 재난문자·기상청은 국내 사이트라 **국내 서버**에서 돌리는 것이 안정적입니다.
+
+설정 항목은 `.env.example`에 설명되어 있습니다 (채널 분리, 멘션, 지역 필터 등).
+
+## 테스트
+
+```bash
+python3 -m unittest discover tests
+```

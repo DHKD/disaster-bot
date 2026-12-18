@@ -1,0 +1,138 @@
+"""실제 응답을 저장한 픽스처로 각 소스의 파서를 검증한다.  실행: python3 -m unittest discover tests"""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+FX = ROOT / "tests" / "fixtures"
+
+import bot  # noqa: E402
+from core import Event  # noqa: E402
+from sources.feeds import Gdacs, parse_feed  # noqa: E402
+from sources.korea import KmaEarthquake, KoreaSms  # noqa: E402
+from sources.tsunami import Tsunami  # noqa: E402
+from sources.usgs import Usgs  # noqa: E402
+from sources.volcano_usgs import UsgsVolcano  # noqa: E402
+
+
+class Sources(unittest.TestCase):
+    def test_usgs(self):
+        feats = json.loads((FX / "usgs.json").read_text())["features"]
+        evs = [Usgs({}).parse(f) for f in feats]
+        self.assertEqual(len(evs), 3)
+        for e in evs:
+            self.assertRegex(e.title, r"M \d\.\d 지진")
+            self.assertRegex(e.version, r"^\d\.\d\|\w*\|[01]$")
+            self.assertLessEqual(len(json.dumps(e.to_embed())), 6000)
+
+    def test_usgs_update_rule(self):
+        e = Usgs({}).parse(json.loads((FX / "usgs.json").read_text())["features"][0])
+        e.version = "6.0||0"
+        self.assertFalse(e.significant_change("6.1||0"))   # 미세 조정은 무시
+        self.assertTrue(e.significant_change("5.6||0"))    # 규모 0.3 이상 변경
+        e.version = "6.0|orange|1"
+        self.assertTrue(e.significant_change("6.0|yellow|1"))  # PAGER 등급 변경
+        self.assertTrue(e.significant_change("6.0|orange|0"))  # 쓰나미 플래그 추가
+
+    def test_tsunami(self):
+        t = Tsunami({})
+        (n,) = t.parse("NTWC", (FX / "ntwc.xml").read_bytes())
+        self.assertIn("쓰나미 정보", n.title)
+        self.assertIn("Kuril", n.title)
+        self.assertTrue(n.bulletin_url.endswith("WEAK53.txt"))
+        self.assertFalse(n.urgent)
+        self.assertIn("**Preliminary Magnitude:**", n.description)
+        (p,) = t.parse("PTWC", (FX / "ptwc.xml").read_bytes())   # 항목 없는 피드
+        self.assertTrue(p.bulletin_url.endswith("/WEPA40/WEPA40.txt"))
+
+    def test_gdacs(self):
+        items = parse_feed((FX / "gdacs.xml").read_bytes())
+        self.assertEqual({i["eventtype"] for i in items}, {"EQ", "TC"})
+        g = Gdacs({"GDACS_MIN_LEVEL": "green"})
+        evs = [e for e in (g.make("GDACS", i) for i in items) if e]
+        self.assertEqual(len(evs), 1)                       # 지진은 USGS와 중복이라 기본 제외
+        self.assertIn("열대저기압", evs[0].title)
+        self.assertEqual([e for e in (Gdacs({}).make("GDACS", i) for i in items) if e], [])
+        evs[0].version = "red"
+        self.assertTrue(evs[0].significant_change("green"))
+
+    def test_hans(self):
+        rows = json.loads((FX / "hans.json").read_text())
+        evs = [UsgsVolcano({}).parse(r) for r in rows]
+        self.assertTrue(all(e.key.startswith("DOI-USGS") and e.data_url for e in evs))
+
+    def test_kma(self):
+        evs = KmaEarthquake({}).parse((FX / "kma.html").read_text("utf-8"))
+        self.assertGreater(len(evs), 5)
+        last = evs[-1]
+        self.assertEqual(last.key, "20261218102626")
+        self.assertIn("대구 군위군", last.title)
+        self.assertEqual(last.version, "2.0")
+        self.assertTrue(last.image.endswith(".png"))
+
+    def test_korea_sms(self):
+        page = (FX / "sk_sms.html").read_text("utf-8")
+        rows = KoreaSms.parse_list(page)
+        self.assertEqual(len({r["sn"] for r in rows}), 10)
+        r = next(r for r in rows if r["sn"] == "270720")
+        self.assertEqual((r["kind"], r["step"], r["time"]), ("한파", "안전안내", "2026/12/18 19:00:02"))
+        self.assertTrue(r["area"].startswith("경기도 부천시 원미구"))
+        self.assertTrue(r["area"].endswith("오정구"))
+        s = KoreaSms({"KR_SMS_AREAS": "부천", "KR_SMS_EXCLUDE": "대설"})
+        self.assertEqual([e.key for e in (s.make(r) for r in rows) if e], ["270720"])
+        self.assertEqual([e for e in (KoreaSms({"KR_SMS_MIN_STEP": "긴급재난"}).make(r) for r in rows) if e], [])
+
+
+class FakeDiscord:
+    def __init__(self):
+        self.sent, self.ok = [], True
+
+    def send(self, ev, update=False):
+        if self.ok:
+            self.sent.append((ev.key, update))
+        return self.ok
+
+
+class Chg(Event):
+    def significant_change(self, old):
+        return True
+
+
+class Loop(unittest.TestCase):
+    def setUp(self):
+        self.state = bot.State(Path(self.id() + ".json"))
+        self.state.save = lambda: None
+        self.d = FakeDiscord()
+
+    def src(self, evs):
+        return type("S", (), {"name": "s", "fetch": lambda self: evs})()
+
+    def ev(self, k, v="", cls=Event):
+        return cls(key=k, category="x", title=k, version=v)
+
+    def test_first_run_skips_then_posts_new_once(self):
+        bot.run_source(self.src([self.ev("a"), self.ev("b")]), self.state, self.d, 0)
+        self.assertEqual(self.d.sent, [])
+        for _ in range(2):
+            bot.run_source(self.src([self.ev("a"), self.ev("b"), self.ev("c")]), self.state, self.d, 0)
+        self.assertEqual(self.d.sent, [("c", False)])
+
+    def test_backfill_and_update(self):
+        bot.run_source(self.src([self.ev("a"), self.ev("b", "1", Chg)]), self.state, self.d, 1)
+        self.assertEqual(self.d.sent, [("b", False)])
+        bot.run_source(self.src([self.ev("a", "9"), self.ev("b", "2", Chg)]), self.state, self.d, 1)
+        self.assertEqual(self.d.sent, [("b", False), ("b", True)])
+
+    def test_failed_send_is_retried(self):
+        bot.run_source(self.src([]), self.state, self.d, 0)
+        self.d.ok = False
+        bot.run_source(self.src([self.ev("a")]), self.state, self.d, 0)
+        self.d.ok = True
+        bot.run_source(self.src([self.ev("a")]), self.state, self.d, 0)
+        self.assertEqual(self.d.sent, [("a", False)])
+
+
+if __name__ == "__main__":
+    unittest.main()

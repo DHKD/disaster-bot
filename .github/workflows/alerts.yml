@@ -1,0 +1,48 @@
+name: disaster-alerts
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # 5분마다 (GitHub 사정으로 더 늦어질 수 있음)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "테스트: 소스별 최신 1건을 바로 게시"
+        type: boolean
+        default: false
+
+concurrency:
+  group: disaster-alerts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 이전에 올린 알림 기록 복원
+        if: ${{ !inputs.test }}
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}
+          restore-keys: state-
+      - name: 재난 정보 조회 및 게시
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          BACKFILL: ${{ inputs.test && '1' || '0' }}
+          STATE_FILE: ${{ inputs.test && 'state-test.json' || 'state.json' }}
+        run: python bot.py --once
+      - name: 알림 기록 저장
+        if: ${{ !inputs.test }}
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: state-${{ github.run_id }}

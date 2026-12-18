@@ -1,0 +1,2410 @@
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ko" class="no-js">
+<head>
+	<!-- header -->
+    
+
+
+
+
+
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+<meta name="format-detection" content="telephone=no, address=no, email=no">
+<title>국민안전24</title>
+<meta name="description" content="국민안전24 - 대한민국의 모든 재난 상황과 안전 정보를 한눈에 확인하세요.">
+<meta name="keywords" content="국민안전24, 재난안전, 재난문자, 안전지도, 기상특보, 국민행동요령">
+<link rel="canonical" href="https://www.safekorea.go.kr/">
+
+<!-- 네이버/카카오용 Open Graph 태그 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="국민안전24">
+<meta property="og:description" content="재난 상황 정보 및 안전 정보를 제공하는 국가 대표 포털">
+<meta property="og:url" content="https://www.safekorea.go.kr/">
+<meta property="og:image" content="https://www.safekorea.go.kr/images/common/logo.png">
+<meta property="og:site_name" content="국민안전24">
+
+<meta name="application-name" content="국민안전24">
+
+<!-- 구글 사이트 이름 구조화 데이터 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "국민안전24",
+  "url": "https://www.safekorea.go.kr/"
+}
+</script>
+
+
+
+<script>
+//https강제전환/*
+ if (location.protocol === 'http:') {
+	location.href = location.href.replace('http://', 'https://');
+}	
+	let contextPath = '/safekorea-kor';
+	let gblLang 	= 'ko';
+	let menuNm = '재난문자';
+	let actsTitle = '';
+	let mobileYn = '';
+</script>
+<link rel="shortcut icon" href='/safekorea-kor/images/common/icon/favicon.ico'>
+<link rel="stylesheet" href='/safekorea-kor/css/common.css?version=1797612867582'>
+<link rel="stylesheet" href='/safekorea-kor/css/main.css?version=1797612867582'>
+<link rel="stylesheet" href='/safekorea-kor/css/imsi.css?version=1797612867582'>
+<link rel="stylesheet" href='/safekorea-kor/js/datepicker/bootstrap-datepicker3.css?version=1797612867582'>
+<link rel="stylesheet" href="/safekorea-kor/css/cmm_newstyle.css" />
+
+
+<!-- content styles -->
+<script src='/safekorea-kor/js/jquery-3.7.1.min.js'></script>
+<script src='/safekorea-kor/js/lodash.min.js'></script>
+<script src='/safekorea-kor/em/js/moment.min.js'></script>
+
+<script src='/safekorea-kor/js/modernizr-custom.min.js'></script>
+<script src='/safekorea-kor/js/datepicker/bootstrap-datepicker.js'></script>
+<script src='/safekorea-kor/js/datepicker/bootstrap-datepicker.ko.min.js'></script>
+
+
+<script src='/safekorea-kor/js/sfk-weather-v1.0.js'></script>
+<script src='/safekorea-kor/js/safekorea.utils.js'></script>
+<script src='/safekorea-kor/js/swiper/swiper-bundle.js'></script>
+
+
+<form id="globalForm" name="globalForm">
+	<input type="hidden" id="menuSn" name="menuSn" value="34">
+</form>
+<style>
+    .loca-listarea {display : block; }
+    .brd-listarea {display : none; }
+    .board-listarea {display : block; }
+    .nf-header {display : none; }
+    .header-pcarea {display : block; }
+    #korfooter {display : block; }
+    #privacy-modal{width:1024px;margin-top:0px !important}
+    #privacy-modal .pop-conts{height:420px}
+
+    @media(max-width:1023px){
+        .loca-listarea {display : none; }
+        .brd-listarea {display : block; }
+        .board-listarea {display : none; }
+        .nf-header {display : block; }
+        .header-pcarea {display : none; }
+        #korfooter {display : block; }
+        .mobile-none{display:none;}
+        .guide-categorylist li{width:12.5%}
+        .guide-categorylist li img {width:100px}
+        .guide-categorylist li .gimg-area {width: 90%;}
+    }
+    @media(max-width:780px){.guide-categorylist li{width:16.6%}}
+    @media(max-width:640px){.guide-categorylist li{width:20%}}
+    @media(max-width:480px){.guide-categorylist li{width:25%}}
+    @media(max-width:415px){.guide-categorylist li{width:33%}}
+</style>
+<script>
+
+$(document).ready(function(){
+	const deviceType = detectDeviceType();
+
+	$(".nav-slist li").on("click" , function(e){
+
+		if($(this).find("a").attr("alt") == "재난문자"){
+			 if(position_stroage.get() != null){
+				   e.preventDefault();
+			        sbLawArea1 = position_stroage.get()[0]["sido"] + '00000000' ;
+			        sbLawArea2 = position_stroage.get()[0]["sgg"] +  '00000';
+			        window.location.href = contextPath +  "/ctim/cmsg/calamitySms.do?menuSn=34&currentPage=1&readYn=Y&sbLawArea1=" + sbLawArea1 + "&sbLawArea2=" + sbLawArea2+"&firstYn=N";
+			 }
+		}
+	});
+
+
+
+});
+
+
+window.addEventListener('resize',function(){
+	/* window.location.reload();
+	detectDeviceType(); */
+})
+function detectDeviceType(){
+		if(''){
+
+			// 재난문자 일때 검색조건 (재해구분,기본검색) 숨김
+			if(location.pathname.indexOf('calamitySms') > -1){
+				$(".safety-sh01").hide();
+				$(".brd-num").hide();
+			}
+			// 교육훈련 > 교육일정 일때 검색조건 (교육시간,교육대상) 숨김
+			//if(location.pathname.indexOf('educationSchedule') > -1){
+			//	$("#searchEduTime").hide();
+			//	$("#searchEduTarget").hide();
+			//}
+		} else {
+			// 재난문자 일때 검색조건 (재해구분,기본검색) 보임
+			if(location.pathname.indexOf('calamitySms') > -1){
+				$("#searchMobile1").show();
+				$("#searchMobile2").show();
+			}
+			// 재난안전뉴스 일때 검색조건 (기본검색) 보임
+			if(location.pathname.indexOf('calamitySafetyNews') > -1){
+				$("#searchMobile1").show();
+			}
+			// 교육훈련 > 교육일정 일때 검색조건 (교육시간,교육대상) 숨김
+			//if(location.pathname.indexOf('educationSchedule') > -1){
+			//	$("#searchEduTime").show();
+			//	$("#searchEduTarget").show();
+			//}
+		}
+	}
+</script>
+
+</head>
+<body>
+	<ul class="skipnavi"> 
+	<!-- <li><a href="#gnb">대메뉴 바로가기</a></li>  -->
+		<li><a href="#main-menu">대메뉴 바로가기</a></li>
+		<li><a href="#content_area">본문내용으로 이동</a></li>
+	</ul>
+
+	<div id="wrap" class="main-bg">
+	    <!-- header -->
+	    
+           
+
+
+
+
+
+
+
+
+<!-- header_pc area -->
+<header class="header-pcarea">
+	<div class="brand-area">
+		<div class="gnb-inner">
+			<p>이 누리집은 대한민국 공식 전자정부 누리집입니다.</p>
+			<ul class="gnb-list">
+				<li><a href="javascript:pageUtils.position('cmmn-pos-modal');"><img src="/safekorea-kor/images/main/myloca-icon.gif" alt="" style="width:20px;vertical-align:middle;margin-right:5px">관심위치</a></li>
+				
+				<li><a href="https://eng.safekorea.go.kr/safekorea-eng/cmmn/chg2Locale.do">ENG</a></li>
+			</ul>
+		</div>
+	</div>
+	<nav id="gnb">
+		<div class="logo-area" onclick="window.location.href='/safekorea-kor'">
+			<h1>
+				<a href="/safekorea-kor">국민안전24</a>
+			</h1>
+		</div>
+		<div class="nav-listarea" id ="main-menu">
+			<ul class="nav-list">
+				<li class="top-search">
+					<a href="/safekorea-kor/main/searchMain.do" title="검색">
+						<img src="/safekorea-kor/images/common/search-icon.gif" alt="검색">
+					</a>
+				</li>
+				<!-- 사이트맵 시작 -->
+				<li class="top-allmenu">
+					<!-- 사이트맵 열기 버튼 -->
+					<button onClick="modal('dialog')"><img src="/safekorea-kor/images/common/ham-icon.gif" alt="사이트맵" ></button>
+					<!-- 사이트맵 열기 버튼 -->
+					<!-- 사이트맵 영역 -->
+					<div id="dialog" class="dialog">
+						<div class="tb">
+							<div class="inner" style="max-width:1000px;">
+								<!-- 사이트맵 top영역 -->
+								<div class="stop">
+									<div class="title">사이트맵</div>
+									<a href="#" class="modal-close"><img src="/safekorea-kor/images/sub/sitemap-close.gif" alt="sitemap-close"></a>
+								</div>
+								<!-- 사이트맵 top영역 -->
+								<!-- 사이트맵 contents영역 -->
+								<div class="ct">
+									<div class="accordion">
+										
+									</div>
+								</div>
+								<!-- 사이트맵 contents영역 -->
+							</div>
+						</div>
+					</div>
+				</li>
+				<!-- 사이트맵 끝 -->
+			</ul>
+		</div>
+	</nav>
+</header>
+
+
+
+
+    <!-- header_mobile area -->
+<header class="nf-header">
+    <div class="brand-area">
+        <div class="gnb-inner">
+            <p>이 누리집은 대한민국 정부 전자정부 누리집입니다.</p>
+        </div>
+    </div>
+    <div class="nf-toolbar">
+        <h1 class="logo">
+            <a href="/safekorea-kor"><span>국민안전24</span></a>
+        </h1>
+        <div class="mobilemenu-open">
+            <div class="mobilemenu-area">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <span class="sr-only">전체메뉴보기</span>
+        </div>
+        <div onclick="history.back();" class="page_cover"></div>
+        <div id="menu" style="overflow-y : auto;">
+            <div onclick="history.back();" class="mobilemenu-close"></div>
+
+    
+                <!-- side menu 시작 -->
+                <div class="side-toparea">
+                    <div class="side-toplist">
+                        <span><a href="javascript:history.back();pageUtils.position('cmmn-pos-modal');"><img src="/safekorea-kor/images/common/myloca-icon1.gif" alt="관심위치" style="width:20px;vertical-align:middle;margin-right:5px">관심위치</a></span>
+                        
+                        <span class="lang"><a href="https://eng.safekorea.go.kr/safekorea-eng/cmmn/chg2Locale.do">ENG</a></span>
+                    </div>
+                    <!-- <div class="side-searcharea">
+                        <input type="text" placeholder="검색어를 입력해주세요."><button type="button" class="side-search">search</button>
+                    </div> -->
+                </div>
+                <div id='sidemenu'>             
+                    <ul>
+                       <li><a href='#'><span>시설안전지도</span></a></li>
+                       <li class='has-sub'><a href='#'><span>행동요령</span></a>
+                          <ul>
+                             <li class='has-sub'><a href='#'><span>국민행동요령</span></a></li>
+                             <li class='has-sub'><a href='#'><span>비상대처</span></a>
+                                <ul>
+                                   <li><a href='#'><span>- 비상대처요령</span></a></li>
+                                   <li><a href='#'><span>- 안전수칙</span></a></li>
+                                   <li><a href='#'><span>- 비상대비용품</span></a></li>
+                                   <li class='last'><a href='#'><span>- 안전관련단체</span></a></li>
+                                </ul>
+                             </li>
+                             <li class='has-sub'><a href='#'><span>자율안전점검</span></a>
+                                <ul>
+                                    <li><a href='#'><span>- 우리집안전점검</span></a></li>
+                                    <li><a href='#'><span>- 다중이용시설점검</span></a></li>
+                                    <li><a href='#'><span>- 재난대비안전점검</span></a></li>
+                                    <li class='last'><a href='#'><span>- 생활안전점검</span></a></li>
+                                 </ul>
+                            </li>
+                             <li class='linksite'><a href='#'><span>어린이안전놀이시설점검</span></a></li>
+                             <li class='last'><a href='#'><span>자치단체</span></a></li>
+                          </ul>
+                       </li>
+                       <li class='has-sub last'><a href='#'><span>재난정보</span></a>
+                            <ul>
+                                <li class='has-sub'><a href='#'><span>재난상황정보</span></a>
+                                    <ul>
+                                        <li class='has-sub'><a href='#'><span>- 기상특보(10종)</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 지진</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 산불</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 산사태</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 홍수</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 미세먼지</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 감염병</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 가축질병</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 적조</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 해파리</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 패류독소</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 가뭄예경보</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 낙뢰관측</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 전력</span></a></li>                                      
+                                        <li class='last has-sub'><a href='#'><span>- 방사선</span></a></li>
+                                    </ul>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>재난문자</span></a>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>재난안전뉴스</span></a>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>위기경보발생현황</span></a>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>재해위험지구</span></a>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>기상정보</span></a>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>생활지수</span></a>
+                                    <ul>
+                                        <li><a href='#'><span>체감온도</span></a></li>
+                                        <li><a href='#'><span>동파가능 지수</span></a></li>
+                                        <li class='last'><a href='#'><span>식중독 지수</span></a></li>
+                                    </ul>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>재난통계</span></a>
+                                    <ul>
+                                        <li><a href='#'><span>통계자료실</span></a></li>
+                                        <li><a href='#'><span>재해연보</span></a></li>
+                                        <li><a href='#'><span>재난연감</span></a></li>
+                                        <li><a href='#'><span>자연재난상황통계</span></a></li>
+                                        <li class='last'><a href='#'><span>자연재해통계지도</span></a></li>
+                                    </ul>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>안전사고 주의보</span></a>
+                                </li>
+                                <li class='last'><a href='#'><span>안전기준</span></a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class='has-sub'><a href='#'><span>교육훈련</span></a>
+                            <ul>
+                                <li class='has-sub'><a href='#'><span>민방위</span></a>
+                                    <ul>
+                                        <li class='has-sub'><a href='#'><span>- 민방위의 정의</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 도입배경</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 운영조직</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 민방위자료</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 민방위 경보</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 교육훈련</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 민방위 장비</span></a><li>                                           
+                                        <li class='last has-sub'><a href='#'><span>- 관련사이트</span></a></li>
+                                    </ul>
+                                </li>
+                                <li class='has-sub'><a href='#'><span>재난훈련 및 교육</span></a>
+                                    <ul>
+                                        <li class='has-sub'><a href='#'><span>- 훈련개요</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 훈련계획</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 훈련자료</span></a></li>
+                                        <li class='has-sub last'><a href='#'><span>- 종사자교육 개요 및 자료</span></a></li>
+                                    </ul>
+                                </li>
+                                <li class='has-sub linksite'><a href='#'><span>국민안전교육플랫폼</span></a>
+                                </li>
+                                <li class='has-sub last'><a href='#'><span>어린이안전교육관리</span></a>
+                                </li>                               
+                            </ul>
+                        </li>
+                        <li class='has-sub'><a href='#'><span>재난지원</span></a>
+                            <ul>
+                                <li class='has-sub'><a href='#'><span>사유재산피해신고</span></a></li>
+                                <li class='has-sub'><a href='#'><span>복구진도 등록</span></a></li>
+                                <li class='has-sub'><a href='#'><span>안전감찰익명제보센터</span></a></li>
+                                <li class='has-sub'><a href='#'><span>침수흔적도</span></a></li>
+                                <li class='has-sub'><a href='#'><span>피해사실확인</span></a></li>
+                                <li class='has-sub'><a href='#'><span>풍수해시민안전보험</span></a>
+                                    <ul>
+                                        <li class='has-sub'><a href='#'><span>- 풍수해지진해보험</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 뉴스자료</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 고객의서비스</span></a></li>
+                                        <li class='has-sub last'><a href='#'><span>- 시민안전보험</span></a></li>
+                                    </ul>
+                                </li>
+                                <li class='has-sub last'><a href='#'><span>재난심리상담</span></a>
+                                    <ul>
+                                        <li class='has-sub'><a href='#'><span>- 심리회복지원마당</span></a></li>
+                                        <li class='has-sub'><a href='#'><span>- 심리회복지원센터</span></a></li>
+                                        <li class='has-sub last'><a href='#'><span>- 자가진단</span></a></li>
+                                    </ul>
+                                </li>                               
+                            </ul>
+                        </li>
+                        <li class='has-sub last'><a href='#'><span>열린마당</span></a>
+                            <ul>
+                                <li class='linksite'><a href='#'><span>안전신문고</span></a></li>
+                                <li class='has-sub'><a href='#'><span>국민성금내역공개</span></a></li>
+                                <li class='has-sub'><a href='#'><span>공지사항</span></a></li>
+                                <li class='has-sub'><a href='#'><span>Q&A</span></a></li>
+                                <li class='has-sub'><a href='#'><span>FAQ</span></a></li>
+                                <li class='has-sub'><a href='#'><span>자료실</span></a></li>
+                                <li class='linksite last'><a href='#'><span>법령정보</span></a></li>                                
+                            </ul>
+                        </li>
+                    </ul>
+                    </div>
+                 <!-- side menu 끝 -->
+
+        </div>          
+    </div> 
+    <!--//nf-toolbar-->
+</header>
+<!-- header_mobile area -->
+
+   
+  
+
+
+
+
+
+        
+	    
+   		<div id="wrap">
+			<div id="contents" class="nf-content">
+				
+
+
+
+
+
+
+
+
+<div id='lnbmenu'>
+<!-- 	하단 메뉴일때 왼쪽메뉴 처리 -->
+	
+	<ul class="ko_portal_left">
+	</ul>
+</div>
+
+			    <!-- content -->
+		    	<div class="content-right" id="content_area">
+		    	<div class="location-area">
+<!-- 					<h3>재난문자</h3> -->
+<!-- 					<div class="loca-listarea"> -->
+<!-- 						<span class="home">홈으로</span><span>재난정보</span><span class="text-bold">재난문자</span> -->
+<!-- 					</div> -->
+				</div>
+
+		    	
+
+
+
+
+
+
+
+
+
+
+<div class="cont-area">
+		<!-- board-list 상단 검색영역 -->
+		<div class="board-toparea">
+			<form id="searchForm" name="searchForm">
+				<input type="hidden" id="bbsSn" name="bbsSn" value="" />
+				<input type="hidden" id="currentPage" name="currentPage" value="1" />
+				<input type="hidden" id="firstYn" name="firstYn"/>
+				<ul class="board-toplist">
+					<li id="searchMobile1">
+						<div class="tit safety-sh01">재해구분</div>
+						<div class="form-field safety-sh01">
+							<select id="cOcrcType" name="cOcrcType" title="재해구분" class="toggle-icon2">
+								<option value="">재난선택</option>
+								
+									<option value="DST100">자연재난</option>
+								
+									<option value="DST200">사회재난</option>
+								
+									<option value="DST400">비상대비</option>
+								
+									<option value="DST500">기타재난</option>
+								
+							</select>
+							<select id="dsstrSeId" name="dsstrSeId" title="재해구분상세" class="toggle-icon2">
+								<option value="">재난상세</option>
+								
+									<option value="1">태풍</option>
+								
+									<option value="2">홍수</option>
+								
+									<option value="3">호우</option>
+								
+									<option value="4">대설</option>
+								
+									<option value="5">지진해일</option>
+								
+									<option value="6">지진</option>
+								
+									<option value="7">한파</option>
+								
+									<option value="8">황사</option>
+								
+									<option value="9">강풍</option>
+								
+									<option value="10">건조</option>
+								
+									<option value="31">폭염</option>
+								
+									<option value="12">산사태</option>
+								
+									<option value="13">교통통제</option>
+								
+									<option value="14">기타</option>
+								
+									<option value="32">안개</option>
+								
+									<option value="33">풍랑</option>
+								
+									<option value="34">미세먼지</option>
+								
+									<option value="38">대조기</option>
+								
+									<option value="39">가뭄</option>
+								
+									<option value="11">산불</option>
+								
+									<option value="15">화재</option>
+								
+									<option value="16">붕괴</option>
+								
+									<option value="17">폭발</option>
+								
+									<option value="18">교통사고</option>
+								
+									<option value="19">화생방사고</option>
+								
+									<option value="20">환경오염사고</option>
+								
+									<option value="21">에너지</option>
+								
+									<option value="22">통신</option>
+								
+									<option value="23">교통</option>
+								
+									<option value="24">금융</option>
+								
+									<option value="25">의료</option>
+								
+									<option value="26">수도</option>
+								
+									<option value="27">전염병</option>
+								
+									<option value="28">폭동</option>
+								
+									<option value="29">테러</option>
+								
+									<option value="30">비상사태</option>
+								
+									<option value="35">정전</option>
+								
+									<option value="36">가스</option>
+								
+									<option value="37">AI</option>
+								
+									<option value="40">민방공</option>
+								
+									<option value="41">가축질병</option>
+								
+							</select>
+						</div>
+						<div class="tit">대상지역</div>
+						<div class="form-field">
+							<select id="sbLawArea1" name="sbLawArea1" title="대상지역" class="toggle-icon2">
+								<option value="">시도선택</option>
+								
+									<option value="1100000000">서울특별시</option>
+								
+									<option value="1200000000">전남광주통합특별시</option>
+								
+									<option value="2600000000">부산광역시</option>
+								
+									<option value="2700000000">대구광역시</option>
+								
+									<option value="2800000000">인천광역시</option>
+								
+									<option value="3000000000">대전광역시</option>
+								
+									<option value="3100000000">울산광역시</option>
+								
+									<option value="3600000000">세종특별자치시</option>
+								
+									<option value="4100000000">경기도</option>
+								
+									<option value="4300000000">충청북도</option>
+								
+									<option value="4400000000">충청남도</option>
+								
+									<option value="4700000000">경상북도</option>
+								
+									<option value="4800000000">경상남도</option>
+								
+									<option value="5000000000">제주특별자치도</option>
+								
+									<option value="5100000000">강원특별자치도</option>
+								
+									<option value="5200000000">전북특별자치도</option>
+								
+							</select>
+							<select id="sbLawArea2" name="sbLawArea2" title="시군구" class="toggle-icon2">
+								<option value="">시군구선택</option>
+							</select>
+							<select id="sbLawArea3" name="sbLawArea3" title="읍면동" class="toggle-icon2">
+								<option value="">읍면동선택</option>
+							</select>
+
+						</div>
+					</li>
+					<li id="searchMobile2">
+						<div class="tit">기본검색</div>
+						<div class="form-field">
+							<div class="dropdown-section null"><button type="button" title="기본검색 선택영역" class="dropdown-button"><span></span><input type='hidden' id='searchType' name='searchType' value=''  title='기본검색항목'/><i class="toggle-icon"></i></button><div class="dropdown-content"><ul class="dropdown-list "><li><a href="javascript:void(0)" onclick="('')" class="dropdown-list-item  item-active " data-option-value="">전체</a></li>			<li>				<a href="javascript:void(0)" onclick="('CD00101')" class="dropdown-list-item " data-option-value="CD00101">제목</a>			</li>			<li>				<a href="javascript:void(0)" onclick="('CD00102')" class="dropdown-list-item " data-option-value="CD00102">내용</a>			</li>		</ul></div></div>
+							<input type="text" class="form-input" id="keyword" value="" title="기본검색상세">
+						</div>
+					</li>
+					<li>
+						<div class="tit">등록일</div>
+						<div class="form-field">
+							<div class="datepicker-area">
+								<!-- 시작시 기본 날짜 설정은 value를 이용 -->
+								 <div class="input-group">
+									<input type="text" id="startDate" class="form-control datepicker mr0" oninput="formatDate(this)" placeholder="2026-12-12"  aria-label="등록일의 시작일" title="등록일의 시작일 예시)2025-08-05" value="2026-12-12">
+									<label class="input-group-text" for="startDate" ></label>
+								   </div>
+								   <div class="gutter"> - </div>
+								   <div class="input-group">
+									<input type="text" id="endDate" class="form-control datepicker" oninput="formatDate(this)"  placeholder="2026-12-19"  aria-label="등록일의 종료일" title="등록일의 종료일 예시)2025-08-07" value="2026-12-19">
+									<label class="input-group-text" for="endDate" ></label>
+								</div>
+							</div>
+						</div>
+						<div class="btn-rightarea">
+								<button type="button" class="nf-btn norm nf-btn-primary icon-search">검색</button>
+						</div>
+					</li>
+				</ul>
+			</form>
+		</div>
+		<!-- board-list 상단 검색영역 -->
+
+		<div class="board-total">
+			<div class="board-count">전체
+			<span>
+				86
+			</span>
+			건</div>
+
+<!-- 		<div class="board-searcharea">	 -->
+
+<!-- 			<button type="button" class="board-search icon-search">검색</button> -->
+<!-- 		</div>		 -->
+		</div>
+		<!-- 웹용 -->
+		<div class="board-listarea">
+			<div class="board-list">
+				<table>
+					<caption>재난문자 목록 - 재해구분, 재난문자 정보 제공</caption>
+					<colgroup>
+						<col class="w10p"/>
+						<col />
+					</colgroup>
+					<thead>
+						<tr>
+							<th scope="col">재해구분</th>
+							<th scope="col">재난문자</th>
+						</tr>
+					</thead>
+					<tbody>
+						
+						
+							<tr >
+								<td>한파</td>
+								<td class="tit"><a href="javascript:onSubmit('270720');">[부천시청] 오늘 밤부터 기온이 큰 폭으로 떨어져 강한 추위가 지속될 것으로 예상됩니다. ▲외출 시 방한용품 착용 ▲수도 계량기 및 수도관 동파 예방 ▲난방기 화재 주의 등 안전에 유의하시기 바랍니다. [부천시청]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 19:00:02 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 경기도 부천시 원미구, 경기도 부천시 소사구, 경기도 부천시 오정구 </p></td>
+							</tr>
+						
+							<tr >
+								<td>대설</td>
+								<td class="tit"><a href="javascript:onSubmit('270719');">[담양군] 기온 하강으로 인해 도로·교량 살얼음 우려되오니 감속운행 및 차간거리 충분히 유지하는 등 교통안전에 각별히 유의하시기 바랍니다. [담양군]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 18:19:29 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 전남광주통합특별시 담양군 </p></td>
+							</tr>
+						
+							<tr >
+								<td>한파</td>
+								<td class="tit"><a href="javascript:onSubmit('270718');">[신안군] 내일 아침 기온이 급격히 떨어질 것으로 예상됩니다. ▲ 외출 시 방한용품 착용 등 체온 유지 ▲ 수도계량기·수도관 보온 조치 ▲ 고령자 등 취약계층 안부 확인 ▲ 농작물·축사·양식시설 한파 피해 예방에 유의하시기 바랍니다. [신안군]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 18:15:15 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 전남광주통합특별시 신안군 </p></td>
+							</tr>
+						
+							<tr >
+								<td>한파</td>
+								<td class="tit"><a href="javascript:onSubmit('270717');">[상주시] 주말부터 기온이 큰 폭으로 떨어져 한파 및 도로 결빙이 우려됩니다. ▶차량 운행 시 감속 및 안전거리 확보 ▶보행자 빙판길 미끄럼 사고 주의 ▶농작물 및 농업시설물 피해 예방 ▶수도관·계량기 보온 조치 ▶외출 시 방한용품 착용 등 건강관리에 유의하시기바랍니다.[상주시]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 18:02:29 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 경상북도 상주시 </p></td>
+							</tr>
+						
+							<tr >
+								<td>한파</td>
+								<td class="tit"><a href="javascript:onSubmit('270716');">[오산시] 주말 동안 낮은 기온과 강한 바람으로 체감온도가 낮아질 것으로 예상 ▲ 외출 시 방한용품 착용 ▲ 수도계량기 및 수도관 동파 방지를 위한 보온 조치 ▲ 어린이·노약자·심뇌혈관질환자 등은 한파에 더욱 유의[오산시]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 17:56:46 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 경기도 오산시 </p></td>
+							</tr>
+						
+							<tr >
+								<td>한파</td>
+								<td class="tit"><a href="javascript:onSubmit('270715');">[부여군] 주말부터 기온이 낮아져 추울 것으로 예상됩니다. 외출 시 방한용품 착용, 수도관·계량기 보온 조치, 블랙아이스 등 빙판길 사고에 주의하시기 바랍니다.[부여군]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 17:42:57 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 충청남도 부여군 </p></td>
+							</tr>
+						
+							<tr >
+								<td>산사태</td>
+								<td class="tit"><a href="javascript:onSubmit('270714');">[영천시] 12월16일 발생한 북안면 상리 산48-1번지(지방도 921호선) 낙석 사고에 대한 복구 및 안전조치가 완료되어, 북안면 상리 마을회관~오재쉼터 구간의 양방향 통행을 재개하였음을 알려드립니다. 통행 시 안전에 유의하시기 바랍니다.[영천시]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 16:52:26 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 경상북도 영천시 </p></td>
+							</tr>
+						
+							<tr >
+								<td>강풍</td>
+								<td class="tit"><a href="javascript:onSubmit('270713');">[평창군] 선자령 조난 사고 발생 위험 ▲ 선자령 일몰 이후에는 시야 확보가 어렵고 기온 급강하로 저체온증·동사 및 조난사고 위험이 급격히 높아집니다. ▲ 입산 예정자는 입산을 자제하여 주시기 바랍니다. ▲ 기상 및 탐방로 여건이 개선될 때까지 선자령 방문을 삼가 주시기 바랍니다. [평창군]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 16:42:30 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 강원특별자치도 평창군 대관령면</p></td>
+							</tr>
+						
+							<tr >
+								<td>강풍</td>
+								<td class="tit"><a href="javascript:onSubmit('270712');">[평창군] 선자령 일대 폭설과 강풍으로 탐방로가 유실되어 고립·조난 사고 발생 위험이 매우 높습니다. 선자령 정상에서 야영 중인 분들께 안전한 하산을 적극 권고하며, 추가 입산은 가급적 자제하여 주시고, 탐방객은 안전을 위해 산행 및 야영 계획을 취소하거나 연기하여 주시기바랍니다. [평창군]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 14:32:56 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 강원특별자치도 평창군 대관령면</p></td>
+							</tr>
+						
+							<tr >
+								<td>화재</td>
+								<td class="tit"><a href="javascript:onSubmit('270711');">[동대문구] 전농동 인근에서 화재가 발생하여 진압 중입니다. 화재로 인한 연기가 발생하고 있으니 인근 주민들께서는 외출을 자제하시고, 창문을 닫는 등 연기 흡입에 유의하시기 바랍니다. [동대문구]</a>
+								<p style="margin-top:8px;font-weight:400;color:#555"> ㆍ&nbsp;발송일시 : 2026/12/18 13:39:56 ㆍ&nbsp;긴급단계 : 안전안내  ㆍ&nbsp;송출지역 : 서울특별시 동대문구 전농동</p></td>
+							</tr>
+						
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- 모바일용 -->
+		<div class="brd-listarea">
+			<ul class="brd-list">
+			   
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>86</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270720');">오늘 밤부터 기온이 큰 폭으로 떨어져 강한 추위가 지속될 것으로 예상됩니다. ▲외출 시 방한용품 착용 ▲수도 계량기 및 수도관 동파 예방 ▲난방기 화재 주의 등 안전에 유의하시기 바랍니다. [부천시청]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>한파</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>경기도 부천시 원미구, 경기도 부천시 소사구, 경기도 부천시 오정구 </p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 19:00:02</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>85</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270719');">기온 하강으로 인해 도로·교량 살얼음 우려되오니 감속운행 및 차간거리 충분히 유지하는 등 교통안전에 각별히 유의하시기 바랍니다. [담양군]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>대설</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>전남광주통합특별시 담양군 </p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 18:19:29</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>84</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270718');">내일 아침 기온이 급격히 떨어질 것으로 예상됩니다. ▲ 외출 시 방한용품 착용 등 체온 유지 ▲ 수도계량기·수도관 보온 조치 ▲ 고령자 등 취약계층 안부 확인 ▲ 농작물·축사·양식시설 한파 피해 예방에 유의하시기 바랍니다. [신안군]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>한파</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>전남광주통합특별시 신안군 </p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 18:15:15</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>83</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270717');">주말부터 기온이 큰 폭으로 떨어져 한파 및 도로 결빙이 우려됩니다. ▶차량 운행 시 감속 및 안전거리 확보 ▶보행자 빙판길 미끄럼 사고 주의 ▶농작물 및 농업시설물 피해 예방 ▶수도관·계량기 보온 조치 ▶외출 시 방한용품 착용 등 건강관리에 유의하시기바랍니다.[상주시]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>한파</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>경상북도 상주시 </p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 18:02:29</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>82</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270716');">주말 동안 낮은 기온과 강한 바람으로 체감온도가 낮아질 것으로 예상 ▲ 외출 시 방한용품 착용 ▲ 수도계량기 및 수도관 동파 방지를 위한 보온 조치 ▲ 어린이·노약자·심뇌혈관질환자 등은 한파에 더욱 유의[오산시]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>한파</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>경기도 오산시 </p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 17:56:46</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>81</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270715');">주말부터 기온이 낮아져 추울 것으로 예상됩니다. 외출 시 방한용품 착용, 수도관·계량기 보온 조치, 블랙아이스 등 빙판길 사고에 주의하시기 바랍니다.[부여군]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>한파</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>충청남도 부여군 </p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 17:42:57</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>80</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270714');">12월16일 발생한 북안면 상리 산48-1번지(지방도 921호선) 낙석 사고에 대한 복구 및 안전조치가 완료되어, 북안면 상리 마을회관~오재쉼터 구간의 양방향 통행을 재개하였음을 알려드립니다. 통행 시 안전에 유의하시기 바랍니다.[영천시]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>산사태</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>경상북도 영천시 </p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 16:52:26</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>79</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270713');">선자령 조난 사고 발생 위험 ▲ 선자령 일몰 이후에는 시야 확보가 어렵고 기온 급강하로 저체온증·동사 및 조난사고 위험이 급격히 높아집니다. ▲ 입산 예정자는 입산을 자제하여 주시기 바랍니다. ▲ 기상 및 탐방로 여건이 개선될 때까지 선자령 방문을 삼가 주시기 바랍니다. [평창군]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>강풍</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>강원특별자치도 평창군 대관령면</p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 16:42:30</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>78</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270712');">선자령 일대 폭설과 강풍으로 탐방로가 유실되어 고립·조난 사고 발생 위험이 매우 높습니다. 선자령 정상에서 야영 중인 분들께 안전한 하산을 적극 권고하며, 추가 입산은 가급적 자제하여 주시고, 탐방객은 안전을 위해 산행 및 야영 계획을 취소하거나 연기하여 주시기바랍니다. [평창군]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>강풍</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>강원특별자치도 평창군 대관령면</p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 14:32:56</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+		            <li>
+			            <div class="brd-num">
+			                <span>77</span>
+			            </div>
+			            <div class="brd-context">
+			                <h3 class="title-text"><a href="javascript:onSubmit('270711');">전농동 인근에서 화재가 발생하여 진압 중입니다. 화재로 인한 연기가 발생하고 있으니 인근 주민들께서는 외출을 자제하시고, 창문을 닫는 등 연기 흡입에 유의하시기 바랍니다. [동대문구]</a></h3>
+			                <div class="brd-infolist">
+			                    <p><span>재해구분 : </span>화재</p>
+			                    <p><span>긴급단계 : </span>안전안내</p>
+			                    <p><span>송출지역 : </span>서울특별시 동대문구 전농동</p>
+			                    
+			                    <p><span>발송일시 : </span>2026/12/18 13:39:56</p>
+			                </div>
+			            </div>
+			        </li>
+		        
+			</ul>
+		</div>
+
+		
+		<div class="pagination">
+			<div class="nav">
+				<button type="button" class="active" title="선택됨">1</button><button type="button" class="" onclick="fnPageSubmit(2);return false;" >2</button><button type="button" class="" onclick="fnPageSubmit(3);return false;" >3</button><button type="button" class="" onclick="fnPageSubmit(4);return false;" >4</button><button type="button" class="" onclick="fnPageSubmit(5);return false;" >5</button><button type="button" class="" onclick="fnPageSubmit(6);return false;" >6</button><button type="button" class="" onclick="fnPageSubmit(7);return false;" >7</button><button type="button" class="" onclick="fnPageSubmit(8);return false;" >8</button><button type="button" class="" onclick="fnPageSubmit(9);return false;" >9</button>
+
+			</div>
+		</div>
+		
+	</div>
+
+
+
+<script>
+let smsTrsmSn = "";
+let sbLawArea1 = "";
+
+let sbLawArea2 = "";
+let sbLawArea3 = "";
+
+let cOcrcTypeVal = "";
+let dsstrSeIdVal = "";
+
+var startDate 	= "2026-12-12";
+var endDate 	= "2026-12-19";
+
+const params = _.fromPairs(Array.from(new URLSearchParams(window.location.search).entries()));
+
+//파라미터가 없을때
+/* if (!_.has(params, 'endDate')) {
+
+	local_startDate   = moment().subtract(7, 'days').format('YYYY-MM-DD');
+	local_endDate   = moment().format('YYYY-MM-DD');
+	$('#startDate').val(local_startDate);
+	$('#endDate').val(local_endDate);
+
+	//서버시각 로컬시간이 다르다면
+	if(endDate != local_endDate) {
+		var data = safeKorea.formData('searchForm');
+		data.url = contextPath + "/ctim/cmsg/calamitySms.do";
+		data.currentPage = 1;
+		data.readYn = 'Y';
+		safeKorea.onSubmit(data);
+	}
+}
+ */
+$(document).ready(function(){
+
+	   //$('#startDate').datepicker('destroy');
+
+	   $('.datepicker').datepicker({ //클래스로 datepicker 적용
+           calendarWeeks: false,
+           todayHighlight: true,
+           autoclose: true,
+           format: "yyyy-mm-dd",
+           language: "ko" ,
+           endDate:"d",
+           startDate:"-7d"
+       })
+
+	   // 시도 세팅
+	   if(sbLawArea1 != ""){
+		   $("#sbLawArea1").val(sbLawArea1);
+	   } else {
+		   if('Y' === 'Y'){
+			   if(position_stroage.get() == undefined){
+	               $("#sbLawArea1").val("");
+	           } else {
+	               $("#sbLawArea1").val(position_stroage.get()[0]["sido"] + '00000000');
+	           }
+		   }else{
+			   $("#sbLawArea1").val("");
+		   }
+
+	   }
+	   safeKorea.ajax({
+			url : contextPath + "/ctim/cmsg/changeSidoList_new.do"
+			,data : {sbLawArea1 : $("#sbLawArea1").val()}
+			,callback : function(result){
+				const selectSgg = $("#sbLawArea2");
+				selectSgg.empty();
+				selectSgg.append($('<option></option>').val('').text("시군구선택"));
+
+				localStorage.setItem("sggData", JSON.stringify(result));
+
+		    	$.each(result,function(index,data){
+					const option = $('<option></option>').val(data.bdongCd).text(data.cbsAreaNm);
+					selectSgg.append(option);
+				})
+
+				if(sbLawArea2 != ""){
+					selectSgg.val(sbLawArea2);
+		 	    }  else {
+		 		  /* 일반 조회시에도 포지션 스토리지를 참조하게 되며 최초 조회 시 이미 submit을 태우므로 무의미 하다고 판단
+		 		  if(position_stroage.get() == undefined){
+		 			 selectSgg.val("");
+				  } else {
+			 		  selectSgg.val(position_stroage.get()[0]["sgg"] +  '00000');
+				  }
+		 		   */
+			   }
+
+			}
+		});
+
+	   // 시군구 세팅
+// 	   	const sggData1 = JSON.parse(localStorage.getItem("sggData"));
+// 		const selectSgg = $("#sbLawArea2");
+// 		selectSgg.empty();
+// 		selectSgg.append($('<option></option>').val('').text("시군구선택"));
+
+//     	$.each(sggData1,function(index,data){
+// 			const option = $('<option></option>').val(data.bdongCd).text(data.cbsAreaNm);
+// 			selectSgg.append(option);
+// 		})
+
+	   	// 읍면동 세팅
+
+
+	   	const emdData1 = JSON.parse(localStorage.getItem("emdData"));
+    	const selectEmd = $("#sbLawArea3");
+		selectEmd.empty();
+		selectEmd.append($('<option></option>').val('').text("읍면동선택"));
+
+    	$.each(emdData1,function(index,data){
+			const option = $('<option></option>').val(data.bdongCd).text(data.cbsAreaNm);
+			selectEmd.append(option);
+		});
+
+		selectEmd.val(sbLawArea3);
+
+
+		// 재난유형 세팅
+		const dsstrSeId = $("#dsstrSeId");
+		dsstrSeId.empty();
+		dsstrSeId.append($('<option></option>').val('').text("재난상세"));
+
+		if(cOcrcType !=""){
+			$("#cOcrcType").val(cOcrcTypeVal);
+
+			const dsstrSeList = data1.filter(function(value){
+				return value.cOcrcType === cOcrcTypeVal;
+			});
+
+			$.each(dsstrSeList,function(index,data){
+				const option = $('<option></option>').val(data.dsstrSeId).text(data.dsstrSeNm);
+				dsstrSeId.append(option);
+			})
+
+			$("#dsstrSeId").val(dsstrSeIdVal);
+		}
+
+		// 관심위치 설정 값을 가지고 시도,시군구 코드 가져옴
+		if('Y' === 'Y' && position_stroage.get() != null && position_stroage.get()[0]["sido"] != "" && position_stroage.get()[0]["sgg"] != ""){
+			var data = {}
+			data.url = contextPath + "/ctim/cmsg/calamitySms.do";
+			data.currentPage = 1;
+			data.readYn = 'Y';
+			data.sbLawArea1 = position_stroage.get()[0]["sido"] + '00000000' ;
+			data.sbLawArea2 = position_stroage.get()[0]["sgg"] +  '00000';
+			data.firstYn = "N";
+			safeKorea.onSubmit(data);
+		}
+
+		$("#startDate").on("change", function(){
+			 var startDateValue = $(this).val();
+			 if(startDateValue){
+				 var startDate = new Date(startDateValue);
+				 var maxDate = new Date(startDate);
+				 maxDate.setMonth(maxDate.getMonth()+1);
+				 var maxDateString = maxDate.toISOString().split('T')[0];
+
+				 $("#endDate").attr("max",maxDateString);
+
+				 var endDateValue = $("#endDate").val();
+				 if(endDateValue && new Date(endDateValue) > maxDate){
+					 $("#endDate").val(maxDateString);
+					 alert("검색 기간은 한 달을 초과할 수 없습니다.");
+				 }
+			 }
+		 });
+
+		 $("#endDate").on("change", function(){
+
+			 var endDateValue = $(this).val();
+			 var startDateValue = $("#startDate").val();
+
+
+			 if(startDateValue && endDateValue){
+				 var startDate = new Date(startDateValue);
+				 var endDate = new Date(endDateValue);
+				 var maxDate = new Date(startDate);
+				 maxDate.setMonth(maxDate.getMonth()+1);
+
+				 if(endDate > maxDate){
+				 var maxDateString = maxDate.toISOString().split('T')[0];
+
+					 $(this).val(maxDateString);
+					 $(this).datepicker('setDate', maxDate);
+
+					 alert("검색 기간은 한 달을 초과할 수 없습니다.");
+				 }
+			 }
+		 });
+
+	});
+
+
+function fnPageSubmit(currentPage){
+	var data = {
+		url : contextPath + "/ctim/cmsg/calamitySms.do"
+		, startDate
+		, endDate
+		, keyword : $("#keyword").val()
+		, currentPage
+		, searchType : $("#searchType").val()
+		, smsTrsmSn
+		, sbLawArea1
+		, sbLawArea2
+		, sbLawArea3
+		, cOcrcType : cOcrcTypeVal
+		, dsstrSeId : dsstrSeIdVal
+		, readYn : 'Y'
+	}
+		safeKorea.onSubmit(data);
+}
+
+function onSubmit(smsTrsmSn){
+	var data = safeKorea.formData('searchForm');
+	data.url = contextPath + "/ctim/cmsg/calamitySmsView.do";
+	data.smsTrsmSn = smsTrsmSn;
+	safeKorea.onSubmit(data);
+}
+
+$(".icon-search").on("click",function(){
+
+// 	var startDate 	= $("#startDate").val();// 시작일자
+// 	var endDate 	= $("#endDate").val();// 종료일자
+// 	var sbLawArea1 	= $("#sbLawArea1").val(); // 시도
+// 	var sbLawArea2 	= $("#sbLawArea2").val(); // 시군구
+// 	var sbLawArea3 	= $("#sbLawArea3").val(); // 읍면동
+// 	var cOcrcType 	= $("#cOcrcType").val();// 재난유형
+// 	var dsstrSeId 	= $("#dsstrSeId").val();// 재난상세
+// 	var keyword 	= $("#keyword").val();
+// 	var searchType 	= $("#searchType").val();
+// 	var currentPage = 1;
+// 	var data = {
+// 		url : contextPath + "/ctim/cmsg/calamitySms.do"
+// 		, startDate
+// 		, endDate
+// 		, keyword
+// 		, currentPage
+// 		, searchType
+// 		, smsTrsmSn
+// 		, sbLawArea1
+// 		, sbLawArea2
+// 		, sbLawArea3
+// 		, cOcrcType : cOcrcType
+// 		, dsstrSeId : dsstrSeId
+// 		, readYn : 'Y'
+// 	}
+	var startDateValue = $("#startDate").val();
+	var endDateValue = $("#endDate").val();
+
+	if(startDateValue && endDateValue){
+		var startDate = new Date(startDateValue);
+		var endDate = new Date(endDateValue);
+		var maxDate = new Date(startDate);
+		maxDate.setMonth(maxDate.getMonth() + 1);
+
+		if(endDate > maxDate){
+			alert("검색 기간은 최대 한 달까지 가능합니다.")
+			return false;
+		}
+	}
+
+	var data = safeKorea.formData('searchForm');
+	data.url = contextPath + "/ctim/cmsg/calamitySms.do";
+	data.currentPage = 1;
+	data.readYn = 'Y';
+		safeKorea.onSubmit(data);
+});
+
+// 초기화버튼 클릭 이벤트
+$(".icon-reset").on("click",function(){
+// 	$("#searchType").val("");
+// 	$("#startDate").val("");
+// 	$("#endDate").val("");
+// 	$("#keyword").val("");
+// 	$("#sbLawArea1").val("");
+// 	$("#cOcrcType").val("");
+// 	$("#sbLawArea2").empty();
+// 	$("#sbLawArea2").append($('<option></option>').val('').text("시군구선택"));
+// 	$("#sbLawArea3").empty();
+// 	$("#sbLawArea3").append($('<option></option>').val('').text("읍면동선택"));
+// 	$("#dsstrSeId").empty();
+// 	$("#dsstrSeId").append($('<option></option>').val('').text("재난상세"));
+
+	localStorage.removeItem("sggData");
+	localStorage.removeItem("emdData");
+	safeKorea.reset('searchForm');
+});
+
+// 시도 변경시
+$("#sbLawArea1").on("change",function(){
+
+
+
+	safeKorea.ajax({
+		url : contextPath + "/ctim/cmsg/changeSidoList_new.do"
+		,data : {sbLawArea1 : $("#sbLawArea1").val()}
+		,callback : function(result){
+			const selectSgg = $("#sbLawArea2");
+			selectSgg.empty();
+			selectSgg.append($('<option></option>').val('').text("시군구선택"));
+
+			const selectEmd = $("#sbLawArea3");
+			selectEmd.empty();
+			selectEmd.append($('<option></option>').val('').text("읍면동선택"));
+
+			var new_result = result.filter(item => item.cbsAreaNm !== "화성시");
+
+			localStorage.setItem("sggData", JSON.stringify(new_result));
+
+			new_result.sort(
+			 (a,b) => a.cbsAreaNm.localeCompare(b.cbsAreaNm,'ko-KR')
+			)
+
+	    	$.each(new_result,function(index,data){
+				const option = $('<option></option>').val(data.bdongCd).text(data.cbsAreaNm);
+				selectSgg.append(option);
+			})
+		}
+	});
+});
+
+// 시도 변경시
+$("#sbLawArea2").on("change",function(){
+	// 기존 DB에서 가져온 data로 filter링 선택한 시군구에 맞는 읍면동 가져옴
+
+
+
+	safeKorea.ajax({
+		url : contextPath + "/ctim/cmsg/changeSggList_new.do"
+		,data : {sbLawArea1 : $("#sbLawArea1").val() , sbLawArea2 : $("#sbLawArea2").val()}
+		,callback : function(result){
+			const selectEmd = $("#sbLawArea3");
+			selectEmd.empty();
+			selectEmd.append($('<option></option>').val('').text("읍면동선택"));
+
+			localStorage.setItem("emdData", JSON.stringify(result));
+
+	    	$.each(result,function(index,data){
+				const option = $('<option></option>').val(data.bdongCd).text(data.cbsAreaNm);
+				selectEmd.append(option);
+			})
+		}
+	});
+});
+
+/////////////////////////// 시도 시군구 읍면동 가져오는 로직//////////////////////////////
+
+/////////////////////////// 재해유형 가져오는 로직////////////////////////////////////
+// 재해유형
+var data1 = [] ;
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '1',
+	 		dsstrSeNm : '태풍',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '2',
+	 		dsstrSeNm : '홍수',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '3',
+	 		dsstrSeNm : '호우',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '4',
+	 		dsstrSeNm : '대설',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '5',
+	 		dsstrSeNm : '지진해일',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '6',
+	 		dsstrSeNm : '지진',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '7',
+	 		dsstrSeNm : '한파',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '8',
+	 		dsstrSeNm : '황사',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '9',
+	 		dsstrSeNm : '강풍',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '10',
+	 		dsstrSeNm : '건조',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '31',
+	 		dsstrSeNm : '폭염',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '12',
+	 		dsstrSeNm : '산사태',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '13',
+	 		dsstrSeNm : '교통통제',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST500',
+	 		cOcrcNm : 	'기타재난',
+	 		dsstrSeId : '14',
+	 		dsstrSeNm : '기타',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '32',
+	 		dsstrSeNm : '안개',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '33',
+	 		dsstrSeNm : '풍랑',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '34',
+	 		dsstrSeNm : '미세먼지',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '38',
+	 		dsstrSeNm : '대조기',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST100',
+	 		cOcrcNm : 	'자연재난',
+	 		dsstrSeId : '39',
+	 		dsstrSeNm : '가뭄',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '11',
+	 		dsstrSeNm : '산불',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '15',
+	 		dsstrSeNm : '화재',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '16',
+	 		dsstrSeNm : '붕괴',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '17',
+	 		dsstrSeNm : '폭발',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '18',
+	 		dsstrSeNm : '교통사고',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST400',
+	 		cOcrcNm : 	'비상대비',
+	 		dsstrSeId : '19',
+	 		dsstrSeNm : '화생방사고',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '20',
+	 		dsstrSeNm : '환경오염사고',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '21',
+	 		dsstrSeNm : '에너지',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '22',
+	 		dsstrSeNm : '통신',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '23',
+	 		dsstrSeNm : '교통',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '24',
+	 		dsstrSeNm : '금융',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '25',
+	 		dsstrSeNm : '의료',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '26',
+	 		dsstrSeNm : '수도',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '27',
+	 		dsstrSeNm : '전염병',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST400',
+	 		cOcrcNm : 	'비상대비',
+	 		dsstrSeId : '28',
+	 		dsstrSeNm : '폭동',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST400',
+	 		cOcrcNm : 	'비상대비',
+	 		dsstrSeId : '29',
+	 		dsstrSeNm : '테러',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST400',
+	 		cOcrcNm : 	'비상대비',
+	 		dsstrSeId : '30',
+	 		dsstrSeNm : '비상사태',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '35',
+	 		dsstrSeNm : '정전',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '36',
+	 		dsstrSeNm : '가스',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '37',
+	 		dsstrSeNm : 'AI',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST400',
+	 		cOcrcNm : 	'비상대비',
+	 		dsstrSeId : '40',
+	 		dsstrSeNm : '민방공',
+ 	})
+
+	data1.push({
+	 		cOcrcType : 'DST200',
+	 		cOcrcNm : 	'사회재난',
+	 		dsstrSeId : '41',
+	 		dsstrSeNm : '가축질병',
+ 	})
+
+
+ // 재난유형 변경시
+$("#cOcrcType").on("change",function(){
+	// 기존 DB에서 가져온 data로 filter링 선택한 재난상세 가져옴
+	var cOcrcTypeVal = this.value;
+	const dsstrSeList = data1.filter(function(value){
+		return value.cOcrcType === cOcrcTypeVal;
+	});
+
+	const dsstrSeId = $("#dsstrSeId");
+	dsstrSeId.empty();
+	dsstrSeId.append($('<option></option>').val('').text("재난상세"));
+	$.each(dsstrSeList,function(index,data){
+		const option = $('<option></option>').val(data.dsstrSeId).text(data.dsstrSeNm);
+		dsstrSeId.append(option);
+	})
+
+});
+ 
+//날짜입력 변환
+function formatDate(date) {
+  let val = date.value.replace(/\D/g, ''); 
+  if (val.length > 8) val = val.slice(0, 8);
+  
+  if (val.length > 6) {
+    date.value = val.slice(0, 4) + '-' + val.slice(4, 6) + '-' + val.slice(6);
+  } else if (val.length > 4) {
+    date.value = val.slice(0, 4) + '-' + val.slice(4);
+  } else {
+    date.value = val;
+  }
+}
+ 
+
+
+/////////////////////////// 재해유형 가져오는 로직////////////////////////////////////
+</script>
+
+		    	</div>
+		    </div>
+		</div>
+    
+  	</div>
+</body>
+<!-- footer -->
+
+
+
+
+
+
+
+
+
+<footer id="korfooter">
+<div class="footer-menu">
+	<ul>
+		<li class="privacy"><a href="/safekorea-kor/footer/info/privacy.do?isFooter=Y&amp;menuSn=2501&amp;siteSeCd=COM000406"><span>개인정보처리방침</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/accessibility.do?isFooter=Y&amp;menuSn=2502&amp;siteSeCd=COM000406"><span>웹접근성안내</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/lawInfo.do?isFooter=Y&amp;menuSn=2503&amp;siteSeCd=COM000406"><span>법령정보</span></a></li>
+		<li class=""><a	href="https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardList.do?bbsId=BBSMSTR_000000000336" target="_blank" title="새창열림"><span>안전관리일일상황</span></a></li>
+		<li class=""><a	href="https://biz.ndms.go.kr/portal/account/login.do" target="_blank" title="새창열림"><span>집중안전점검</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/recoveryProgress.do?isFooter=Y&amp;menuSn=2505&amp;siteSeCd=COM000406" ><span>복구진도등록</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/traingCalamity.do?isFooter=Y&amp;menuSn=3087&amp;siteSeCd=COM000406"><span>재난훈련관리</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/answerQuestions.do?isFooter=Y&amp;menuSn=2506&amp;siteSeCd=COM000406"><span>Q&amp;A</span></a></li>
+		<!-- 
+		<li class=""><a	href="/safekorea-kor/footer/info/answerQuestions.do?isFooter=Y&amp;menuSn=2506&amp;siteSeCd=COM000406"><span>정책브리핑</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/answerQuestions.do?isFooter=Y&amp;menuSn=2506&amp;siteSeCd=COM000406"><span>국가승강기정보센터</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/answerQuestions.do?isFooter=Y&amp;menuSn=2506&amp;siteSeCd=COM000406"><span>안전정보통합공개시스템</span></a></li>
+		<li class=""><a	href="/safekorea-kor/footer/info/answerQuestions.do?isFooter=Y&amp;menuSn=2506&amp;siteSeCd=COM000406"><span>소나무관리</span></a></li>
+	 -->
+		
+	</ul>
+</div>
+	<script>
+		/* $.getJSON(contextPath + "/cmmn/find/nas/FOOTERMENULIST.do", function(data) {
+			var html = "<ul>";
+			$(data).each(function(idx , elem){
+				if(this.menuExpsrYn == 'Y' && this.level == 2){
+					var classNm = this.menuSn == '2501' ? 'privacy' : '';
+					if(this.menuSn == '3072'){
+					html += '<li class="'+classNm+'"><a href="'+this.menuUrlAddr+'?isFooter=Y&menuSn='+this.menuSn+'&siteSeCd='+this.siteSeCd+((menu.cnvyVrbr)? '&'+menu.cnvyVrbr : '')+'"><span>'+this.menuNm+'</span></a></li>';
+					} else {
+						html += '<li class="'+classNm+'"><a href="'+contextPath+this.menuUrlAddr+'?isFooter=Y&menuSn='+this.menuSn+'&siteSeCd='+this.siteSeCd+((menu.cnvyVrbr)? '&'+menu.cnvyVrbr : '')+'"><span>'+this.menuNm+'</span></a></li>';
+					}
+				}
+			});
+			html += "</ul>";
+			$(".footer-menu").html(html);
+		}); */
+		$.getJSON(contextPath + "/cmmn/find/nas/FOOTERMENULIST.do", function(data) {
+			if (!Array.isArray(data)) return;
+			var footerMenuNames = ["개인정보처리방침", "웹접근성안내", "법령정보", "복구진도등록", "재난훈련관리", "Q&A"];
+			var footerLinks = $("#korfooter .footer-menu a");
+
+		    $.each(data, function(index, menu) {
+		        if (!menu || !menu.menuUrlAddr) return;
+		        var menuName = $.trim(menu.menuNm);
+		        if ($.inArray(menuName, footerMenuNames) === -1) return;
+		        var matchingLinks = footerLinks.filter(function() {
+		            return $.trim($(this).text()) === menuName;
+		        });
+		        if (!matchingLinks.length) return;
+
+		        var url = $.trim(menu.menuUrlAddr);
+		        if (!url) return;
+		        if (!/^(https?:)?\/\//i.test(url)
+		                && url.indexOf(contextPath + "/") !== 0) {
+		            url = contextPath + url;
+		        }
+
+		        // 기존 푸터 페이지에 필요한 파라미터 유지
+		        url += (url.indexOf("?") === -1 ? "?" : "&")
+		            + "isFooter=Y"
+		            + "&menuSn=" + encodeURIComponent(menu.menuSn)
+		            + "&siteSeCd=" + encodeURIComponent(menu.siteSeCd);
+
+		        if (menu.cnvyVrbr) url += "&" + menu.cnvyVrbr;
+		        matchingLinks.attr("href", url);
+		    });
+		});
+	</script>
+	<div class="footer-contain">
+		<div class="footer-leftarea">
+			<h3 class="f-logo">국민안전24</h3>
+			<address>30112 세종특별자치시 도움6로 42 (어진동)
+				<p>홈페이지운영/장애문의  <span>044-205-8461/044-205-8462</span> <br />
+					민방위문의 시군구청 담당자 <span>
+
+					<a href="/safekorea-kor/edtr/clns/dcif/departmentContactInformation.do?menuSn=113">바로가기</a>
+					</span></p>
+			</address>
+		</div>
+		<div class="footer-rightarea" >
+			<div class="side-logoarea">
+			<span class	="wa-icon"><a title="새창" href="http://www.wa.or.kr/board/list.asp?BoardID=0006" target="_blank" style="text-align:left !important;"> 
+			<img  alt="(사)한국장애인단체총연합회한국정보접근성인증평가원웹접근성우수사이트인증마크(WA인증마크)"
+					src=/safekorea-kor/images/common/wa-logo2026.png style="text-align:left !important;" />
+			</a>웹접근성인증평가원 우수사이트 인증마크</span>
+				<span class="mois" style="margin-left:40px; margin-top:80px;">행정안전부</span>
+<!-- 				<span class="wa-icon">웹접근성인증평가원 우수사이트 인증마크</span> -->
+			</div>
+			<p class="copyright">© 2026 Ministry of the Interior and Safety. All rights reserved</p>
+		</div>
+	</div>
+</footer>
+<!--button class="scrollTop">▲</button-->
+
+
+
+
+
+
+
+
+
+
+<style>
+    select:focus{
+        outline : 2px solid red;}
+        .ctimpop ul li{padding:0px}
+   
+</style>
+<div id="cmmn-pos-modal" class="pop-layer ctimpop" tabindex="0">
+	<div class="pop-container">
+		<div class="pop-titlearea">
+			<h2>관심위치설정</h2>
+			<div class="pop-btnarea">
+				<a href="#" class="btn-layerClose"> <img
+					src="/safekorea-kor/images/common/pop-close.gif"
+					alt="pop-close">
+				</a>
+			</div>
+		</div>
+		<div class="pop-conts scroll" style="overflow: auto">
+		
+<!-- 		<p style="margin-bottom:20px;padding:10px;border-radius:5px;background:#f5f5f5">※ 관심위치를 지정하면 기상정보, 재난문자, 안전지도 정보를 해당위치 기준으로 <br/>&nbsp;&nbsp;&nbsp;&nbsp;제공받을 수 있습니다.</p> -->
+		<p id="guideText" style="margin-bottom:20px;padding:10px;border-radius:5px;background:#f5f5f5"></p>
+			<ul class="modal-content">
+				<li>
+					<div class="form-field">
+						<div class="board-topbtn1" style="border:none">
+							<div class="btn-leftarea">
+								<label for="gbl_sido_select"></label> 
+								<select class="select_basic" id="gbl_sido_select" onchange="gfn_onchangeSido(this);" title=시도>
+									<option disabled selected>시도</option>
+									<option value="11">서울특별시</option>
+									<option value="12">전남광주통합특별시</option>
+									<option value="26">부산광역시</option>
+									<option value="27">대구광역시</option>
+									<option value="28">인천광역시</option>
+									<option value="29">광주광역시</option>
+									<option value="30">대전광역시</option>
+									<option value="31">울산광역시</option>
+									<option value="36">세종특별자치시</option>
+									<option value="41">경기도</option>
+									<option value="43">충청북도</option>
+									<option value="44">충청남도</option>
+									<option value="46">전라남도</option>
+									<option value="47">경상북도</option>
+									<option value="48">경상남도</option>
+									<option value="50">제주특별자치도</option>
+									<option value="51">강원특별자치도</option>
+									<option value="52">전북특별자치도</option>
+								</select>
+								<label for="gbl_sgg_select"></label> 
+								<select class="select_basic" id="gbl_sgg_select" onchange="gfn_onchangeSgg(this);" title=시군구>
+									<option disabled selected>시군구</option>
+								</select>
+							</div>
+							<div class="btn-rightarea">
+								<button type="button" class="nf-btn norm nf-btn-primary " onclick="gfn_positionSave(this);">저장</button>
+							</div>								
+						</div>
+					</div>
+				</li>
+				<li class="positionBody">
+				
+				</li>
+			</ul>
+		</div>
+		<div class="pop-btnbottom">
+				<a href="#" class="btn-layerClose">
+					닫기
+				</a>
+	    </div>
+	</div>
+</div>
+
+<script>
+
+	$(document).ready(function(){
+		if(gblLang == 'ko')	$('#guideText').text('관심위치를 지정하면 기상정보, 재난문자, 안전지도 정보를 해당위치 기준으로 제공받을 수 있습니다.');
+		else $('#guideText').text(' By setting your locations of interest, you can receive weather updates, emergency alerts, and safety maps tailored to those specific areas.');
+		my_position();
+	});
+	
+	$("body").on("click" , ".position-remove" ,function(){
+		if(!confirm("삭제하시겠습니까?"))return;
+		var sido 	= $(this).data("sido");
+		var sgg 	= $(this).data("sgg");
+		position_stroage.remove(sido , sgg);
+		my_position();
+	});
+	
+	const my_position = function(){
+		var sidoStr = "" ;
+		var sggStr = "" ;
+		var myPosition = position_stroage.get();
+		
+		var unique = []
+		var seen = new Set();		
+		
+		$("#cmmn-pos-modal .positionBody").empty();
+		
+		if(myPosition != null){
+			localStorage.removeItem("MYPOSITION");
+	        
+	        myPosition.forEach(item => {
+	            var key = item.sgg;
+	            if(!seen.has(key)){
+	                seen.add(key);
+	                unique.push(item);
+	                position_stroage.set(item);
+	            }
+	        });
+	        
+	/*      $(myPosition).each(function(idx , elem){ */
+	        $(unique).each(function(idx , elem){
+	            if($(".gnb-kor").find("a").eq(0).text() === 'KOR'){
+	                sidoStr = sidoJSON[elem.sidoTxt];
+	                sggStr = sggJSON[elem.sggTxt.replace(/\s+/g,'')].replace(" "," , ");
+	                $("#cmmn-pos-modal .positionBody").append("<div class=\"board-topbtn2\"><span class=\"sido-title\">" + sggStr  + " , " + sidoStr + "</span><button class=\"nf-btn norm nf-btn-primary position-remove\" data-name='MYPOSITION' style='width:auto;' data-sido='"+elem.sido+"' data-sgg='"+elem.sgg+"' >삭제</button></div>");
+	            } else {
+	                sidoStr = elem.sidoTxt;
+	                sggStr = elem.sggTxt;
+	                $("#cmmn-pos-modal .positionBody").append("<div class=\"board-topbtn2\"><span class=\"sido-title\">" + sidoStr  + " , " + sggStr + "</span><button class=\"nf-btn norm nf-btn-primary position-remove\" data-name='MYPOSITION' style='width:auto;' data-sido='"+elem.sido+"' data-sgg='"+elem.sgg+"' >삭제</button></div>");
+	            }
+	            
+	        });	
+		}
+        
+	}
+
+	const gfn_positionSave = function(){
+		var sido = $("#gbl_sido_select").val();
+		var sidoTxt = $("#gbl_sido_select option:selected").text();
+		var sgg = $("#gbl_sgg_select").val();
+		var sggTxt = $("#gbl_sgg_select option:selected").text();
+		if(!sido){
+			alert("시도 정보를 입력하세요");
+			$("#gbl_sido_select").focus()
+			return;
+		}else if(!sgg){
+			alert("시군구 정보를 입력하세요");
+			$("#gbl_sgg_select").focus()
+			return;
+		}
+		
+		// 관심 지역 등록 개수 체크(1개 이상일 경우 등록 불가)
+		if($(".modal-content .board-topbtn2").length > 0) {
+			alert("관심위치는 1개만 등록가능합니다");
+			return;
+		}
+		
+		if(!confirm("관심위치를 저장하시겠습니까?"))return;
+		
+		$.getJSON(contextPath + "/data/map/sgg/" + sido + ".json", function(json) {
+			for (var i = 0; i < json.length; i++) {
+				if(sgg === json[i].code){
+					
+					if($(".gnb-kor").find("a").eq(0).text() === 'KOR'){
+						sidoTxt = sidoEnJSON[sidoTxt];
+					}
+					
+					
+					sggTxt  = json[i].codeNm;	
+					
+					weatherApi.un_address({address : sidoTxt+ " " +sggTxt , callback:function(result){
+						if(result.response.status == "OK"){
+							var currentPosition = {
+				                lat: result.response.result.point.y,
+				        		lng: result.response.result.point.x,
+				        		sido ,
+				        		sidoTxt ,
+				        		sgg ,
+				        		sggTxt
+				            };
+							position_stroage.set(currentPosition);
+							my_position();
+						}
+					}});
+					
+				}
+			}
+		});
+		
+	}
+	
+	function gfn_onchangeSido(st) {
+		$.getJSON(contextPath + "/data/map/sgg/" + st.value + ".json", function(json) {
+			$("#gbl_sgg_select").empty();
+			for (var i = 0; i < json.length; i++) {
+				var codeNmStr = "" ;
+				if($(".gnb-kor").find("a").eq(0).text() === 'KOR'){
+					codeNmStr = json[i].codeEnNm;
+				} else {
+					codeNmStr = json[i].codeNm;
+				}
+				var option = '';
+				option += '<option value="'+json[i].code+'">'
+						+ codeNmStr;
+				option += '</option>';
+				$("#gbl_sgg_select").append(option);
+			}
+		});
+	}
+
+	function gfn_onchangeSgg(st) {
+		//$.getJSON(contextPath + "/data/map/sgg/" + st.value + ".json",function(json) {
+		//});
+	}
+
+</script>
+<script>
+/**window.onscroll = function(){
+	if(document.body.scrollTop > 20 || document.documentElement.scrollTop > 20){
+		$(".scrollTop").show();
+	} else {
+		$(".scrollTop").hide();
+	}
+}
+
+$(".scrollTop").on('click',function(){
+	window.scrollTo({top:0 , behavior : 'smooth'});
+});
+**/
+var menuFileNm = "MENULIST";
+if(location.hostname == "nmepv.safekorea.go.kr"){
+	if('ko' == 'en'){
+        menuFileNm = "MOBILEENGMENULIST";
+    }else{
+        menuFileNm = "MOBILEMENULIST";
+    }
+}else{
+	if('ko' == 'en'){
+        menuFileNm = "ENGMENULIST";
+    }else{
+        menuFileNm = "MENULIST";
+    }
+}
+$.getJSON(contextPath + "/cmmn/find/nas/"+menuFileNm+".do", function(data) {
+	
+	
+	var siteMapHTML = '';
+	var menuHTML = '';
+	var leftMenuHTML = '';
+	var locaMenuHTML = '<div class="loca-listarea"><span class="home">홈으로</span>';
+	var curLocaMenuHTML = '';
+	
+	var mobileMenuHTML = '<ul>';
+	
+// 				<ul class="sub-smenuList">
+// 					<li><a href="">통계자료실</a></li>
+// 					<li><a href="">자연재해통계지도<span class="link"></span></a></li>
+// 				</ul>
+	
+	$(data).each(function(idx , elem){
+	    /* if(elem.menuNm == "재난안전시설"){
+		   menuHTML+='    <li><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' class="nav-link" alt="'+this.menuNm+'">&nbsp;'+this.menuNm+'</a>';
+	    }else{
+		   menuHTML+='   <li><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' class="nav-link" aria-expanded="false" alt="'+this.menuNm+'">&nbsp;'+this.menuNm+'</a>';		   
+	    } */
+
+		var siteNum = 0;
+		if (this.menuNm == '재난정보') {
+			siteNum = 1;
+		} else if (this.menuNm == '행동요령') {
+			siteNum = 2;
+		} else if (this.menuNm == '교육훈련') {
+			siteNum = 4;
+		} else if (this.menuNm == '재난지원') {
+			siteNum = 8;
+		} else if (this.menuNm == '열린마당') {
+			siteNum = 6;
+		} else if (this.menuNm == '안전지도') {
+			siteNum = 3;						
+		} else if (this.menuNm == '민방위') {
+			siteNum = 7;	
+		} else if (this.menuNm == '여성아동') {
+			siteNum = 10;	
+		}
+		
+	    menuHTML+='   <li><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' class="nav-link" aria-expanded="false" alt="'+this.menuNm+'">&nbsp;'+this.menuNm+'</a>';
+		
+						siteMapHTML += '	<span class="accordion-btn sitemap0' + siteNum + '">' + this.menuNm + '</span>';
+		
+		mobileMenuHTML +='    <li '+(this.childCnt > 0 ? 'class="has-sub"':'')+'><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' class="nav-link" alt="'+this.menuNm+'">&nbsp;'+this.menuNm+'</a>';    
+		if(this.childCnt == 0){
+			siteMapHTML+='	<div class="panel-content">';
+			siteMapHTML+='		<ul class="sub_menu_list">';
+			siteMapHTML+='			<li class="has-menu"><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' class="nav-link" alt="'+this.menuNm+'">'+this.menuNm+'</a>';
+			siteMapHTML+='		</ul>';
+			siteMapHTML+='	</div>';
+		}
+
+		if(this.childCnt > 0){
+			siteMapHTML+='	<div class="panel-content">';
+			siteMapHTML+='		<ul class="sub_menu_list">';
+			menuHTML+='	<ul class="nav-item sub-menu">';
+			menuHTML+='		<div class="nav-inner">';
+			menuHTML+='			<li class="nav-bg"><h3>'+this.menuNm+'</h3>';
+			menuHTML+='				<div class="nav-imgarea">';
+			
+			var menuNm = "";
+			if (this.menuNm == '재난정보') {
+				menuNm = "/images/common/smenu-icon-ctim.gif";
+			} else if (this.menuNm == '행동요령') {
+				menuNm = "/images/common/smenu-icon-acts.gif";
+			} else if (this.menuNm == '교육훈련') {
+				menuNm = "/images/common/smenu-icon-edtr.gif";
+			} else if (this.menuNm == '재난지원') {
+				menuNm = "/images/common/smenu-icon-dspo.gif";
+			} else if (this.menuNm == '열린마당') {
+				menuNm = "/images/common/smenu-icon-opmd.gif";
+			} else if (this.menuNm == '안전지도') {
+				menuNm = "/images/common/smenu-icon-map.gif";							
+			} else if (this.menuNm == '민방위') {
+				menuNm = "/images/common/smenu-icon-minbw.png";
+			} else if (this.menuNm == '안전진단') {
+				menuNm = "/images/common/smenu-icon-sfw.svg";
+			} else if (this.menuNm == '여성아동') {
+				menuNm = "/images/common/smenu-icon-wacs.gif";
+			}
+			
+			menuHTML += '					<img src="/safekorea-kor' + menuNm + '" alt="' + this.menuNm + '"> ';
+
+			
+			menuHTML+='					<span>'+this.menuDc+'</span>';
+			menuHTML+='				</div>';
+			menuHTML+='			</li>';
+			menuHTML+='			<li class="nav-linkbg" herf="#">';
+			menuHTML+='				<ul class="nav-slist">';
+			mobileMenuHTML +='  <ul>';
+			$(this.child).each(function(){
+				siteMapHTML+='		<li class="has-menu"><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' class="nav-link" alt="'+this.menuNm+'">'+this.menuNm+'</a>';
+				var url = ((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);');
+				if(this.childCnt > 0){
+					url = ((this.child[0].menuUrlAddr) ? contextPath + this.child[0].menuUrlAddr+'?menuSn='+this.child[0].menuSn+(this.child[0].cnvyVrbr ? '&'+this.child[0].cnvyVrbr : '' ): 'javascript:void(0);');
+				}
+				menuHTML+='					<li>';
+				menuHTML+='						<a href='+url+' class="nav-link" alt="'+this.menuNm+'">'+this.menuNm+'</a>';
+				menuHTML+='						<span class="nav-comment">'+this.menuDc+'</span> ';
+				
+				mobileMenuHTML+='                 <li '+(this.childCnt > 0 ? 'class="has-sub"':'')+'>';
+				mobileMenuHTML+='                     <a href='+url+'  alt="'+this.menuNm+'"><span>'+this.menuNm+'</span></a>';
+				
+				if(this.childCnt > 0){
+					siteMapHTML+='					<ul class="sub-smenuList">';
+					menuHTML+='					<div class="smenu-listarea">';
+					mobileMenuHTML+=' 			<ul>';
+					$(this.child).each(function(){
+						menuHTML+='						<a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' class="nav-link" alt="'+this.menuNm+'">'+this.menuNm+'</a>';
+						mobileMenuHTML+='						<li><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+'  alt="'+this.menuNm+'">'+this.menuNm+'</a></li>';
+						siteMapHTML+='						<li><a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+'  alt="'+this.menuNm+'">'+this.menuNm+'</a></li>';
+					});
+					siteMapHTML+=' 			</ul>';
+					mobileMenuHTML+=' 			</ul>';
+					menuHTML+='					</div>';
+				}
+				menuHTML+='					</li>';
+				mobileMenuHTML+='					</li>';
+				siteMapHTML+='					</li>';
+				
+			});
+			menuHTML+='				</ul>';
+			mobileMenuHTML+='				</ul>';
+			menuHTML+='			</li>';
+			menuHTML+='		</div>';
+			menuHTML+='	</ul>';
+			siteMapHTML+='	</ul>';
+			siteMapHTML+='	</div>';
+			
+			
+			
+		} 
+		menuHTML+='	</li>';
+		mobileMenuHTML+='	</li>';
+		
+		if(JSON.stringify(elem.child).includes('"menuSn":34,')){
+			$(".ko_portal_left").before('<h2>'+elem.menuNm+'</h2>');
+			locaMenuHTML+='<span>'+elem.menuNm+'</span>';
+			curLocaMenuHTML = this.menuNm;
+			leftMenuHTML+='';
+			$(this.child).each(function(){
+				leftMenuHTML+='		<li class="'+(this.childCnt > 1 ? 'has-sub ' : '')+(JSON.stringify(this.child).includes('"menuSn":34,') || this.menuSn == '34' ? 'open': '')+'">';
+				leftMenuHTML+='			<a href='+((this.menuUrlAddr && this.childCnt == 0)  ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+' style="text-shadow: rgba(255, 255, 255, 0.35) 0px 1px 0px;" alt="'+this.menuNm+'"><span style="border-color: rgba(255, 255, 255, 0.35);">'+this.menuNm+'</span></a>';
+				if(JSON.stringify(this.child).includes('"menuSn":34,') || this.menuSn == '34'){
+					locaMenuHTML+='<span>'+this.menuNm+'</span>';
+					curLocaMenuHTML = this.menuNm;
+				}
+				if(this.childCnt > 0){
+					leftMenuHTML+='			<span class="hold"></span>';
+	   			}
+	   			if(this.childCnt > 0){
+					leftMenuHTML+='			<ul '+(JSON.stringify(this.child).includes('"menuSn":34,') || this.menuSn == '34' ? 'style="display:block;"': '')+'>';
+					$(this.child).each(function(){
+						leftMenuHTML+='				<li class="'+(this.childCnt > 1 ? 'has-sub' : '')+' last-child '+(this.menuSn == '34' ? 'active': '')+'">';
+						leftMenuHTML+='					<a href='+((this.menuUrlAddr) ? contextPath + this.menuUrlAddr+'?menuSn='+this.menuSn+(this.cnvyVrbr ? '&'+this.cnvyVrbr : '' ): 'javascript:void(0);')+'  alt="'+this.menuNm+'">'+this.menuNm+'</a>';
+			   			leftMenuHTML+='				</li>';
+			   			if(this.menuSn == '34'){
+							locaMenuHTML+='<span>'+this.menuNm+'</span>';
+							curLocaMenuHTML = this.menuNm;
+						}
+					});
+					leftMenuHTML+='			</ul>';
+	   			}
+				leftMenuHTML+='		</li>';
+			});
+		}
+
+	});
+	
+	mobileMenuHTML += '</ul>';
+	$("#sidemenu").html(mobileMenuHTML);
+	$(".accordion").html(siteMapHTML);
+
+	if(''){
+		locaMenuHTML+='<span></span>';
+		
+		document.title = "국민안전24" + " | 행동요령 | " + '';
+	}else{
+		
+		const path = window.location.pathname ;
+	    const mainPagePath = '/main.do'
+	    const isMainPage = path.indexOf(mainPagePath);
+	    if(isMainPage > 0){
+	        document.title = "국민안전24";
+	    }else{
+	    	try{
+	    		
+	    		var regx = /<span>(.*?)<\/span><span>(.*?)<\/span><span>(.*?)<\/span>/;
+	            var _tempHtml = locaMenuHTML.match(regx);
+	            if(_tempHtml == null){
+	            	regx = /<span>(.*?)<\/span><span>(.*?)<\/span>/;
+	            	_tempHtml = locaMenuHTML.match(regx);
+	            	if(_tempHtml == null){
+	            		regx = /<span>(.*?)<\/span>/;
+	                    _tempHtml = locaMenuHTML.match(regx);
+	            	}
+	            }
+	            
+	            if(_tempHtml != null){
+	                if(path.includes("View.do")){
+	                	document.title = menuNm + " 상세보기";
+	                }else{
+	                	if($("#title_sub_temp").val() != undefined){
+	                        document.title = "국민안전24" + " | "+_tempHtml[1]+" | " + menuNm + " | " + $("#title_sub_temp").val(); 
+	                    }else{
+	                        document.title = "국민안전24" + " | "+_tempHtml[1]+" | " + menuNm   
+	                    }
+	                }
+	            }
+	    	}catch(e){
+	    		console.warn("document.title 설정 실패: " + e.message);
+	    		/* var regx = /<span>(.*?)<\/span><span>(.*?)<\/span>/;
+                var _tempHtml = locaMenuHTML.match(regx)[1];
+                document.title = "국민안전24" + " | "+_tempHtml+" | " + menuNm;  */
+	    	}
+	    		
+	    }
+		
+	}
+	locaMenuHTML+='</div>';
+	$(".top-search").before(menuHTML);
+	$(".ko_portal_left").html(leftMenuHTML);
+	var isFooter = '';
+	
+	if(!isFooter){
+	    var unescapeStr = function(str) {
+	        if (!str) return "";
+	        var txt = document.createElement("textarea");
+	        while (str.indexOf("&") !== -1) {
+	            txt.innerHTML = str;
+	            if (str === txt.value) break;
+	            str = txt.value;
+	        }
+	        return str;
+	    };
+
+	    var makeSafeH3 = function(rawStr) {
+	        return $("<h3>").text(unescapeStr(rawStr))[0].outerHTML;
+	    };
+
+	    var safeActsTitle = '';
+
+	    if(curLocaMenuHTML == "국민행동요령"){
+	        $(".location-area").html(makeSafeH3(safeActsTitle) + locaMenuHTML); 
+	        var $btnSlide = $(".btn-slideimg");
+	        var button = '<button type="button" class="pdf-down">행동요령PDF 다운로드</button>';
+	        $btnSlide.html(button);
+	    }else if(curLocaMenuHTML != "재난안전시설"){
+	        if('' == "true"){
+	            if(menuNm == "국민행동요령"){
+	                $(".location-area").html(makeSafeH3(safeActsTitle));  
+	            }else{
+	                $(".location-area").html(makeSafeH3(menuNm));
+	            }
+	        } else {
+	            $(".location-area").html(makeSafeH3(curLocaMenuHTML) + locaMenuHTML);
+	        }
+	    }
+	}
+	
+	
+	const script = document.createElement('script');
+	script.src= "/safekorea-kor/js/ui.js";
+	$("body").append(script);
+	
+	
+	var li = $(".guide-listarea .guide-list li");
+    
+    $.each(li , function(i , _li){
+        var _a = $(_li).find("a");
+        
+        var h4 = $(_li).find("h4").text();
+        if(h4 == "주변 안전시설" || h4 == "내주변 대피소"){
+            var _check = 0;
+            $.each(_a, function(j , atr){
+                var text = $(atr).text();
+                if(text != ""){
+                    $(atr).attr("href" , "javascript:fn_moveEvacuationArea('"+text+"');");    
+                }else{
+                    $(atr).hide();
+                    _check += 1;
+                }
+            });
+            if(_check == 2){
+               $(_li).remove();
+            } 
+        }else if(h4 == "재난 현황"){
+            var _check = 0;
+            $.each(_a, function(j , atr){
+                var text = $(atr).text();
+                if(text != ""){
+                    $(atr).attr("href" , "javascript:fn_moveWeatherSpecial('"+text+"');");    
+                }else{
+                    $(atr).hide();
+                    _check += 1;
+                }
+            });
+            
+            if(_check == 2){
+              $(_li).remove();
+            } 
+        }else if(h4 == "관련 자료"){
+            $.each(_a, function(j , atr){
+                if(j == 1){
+                    $(atr).remove();
+                }else{
+                    //var text = $(".location-area > h3").text();
+                    $(atr).attr("href" , "javascript:safeKorea.guideFileDown('');");    
+                }
+            });
+        }
+
+    }); 
+    
+    if ('ko' == 'ko') {
+    	$.getJSON(contextPath + "/cmmn/find/nas/FOOTERMENULIST.do", function(data) {
+    		var siteMapAddHTML = '';
+    		// menuSn기준 정렬
+    		data.sort((a,b) => a.menuSn - b.menuSn);
+    		
+    		$(data).each(function(idx , elem){
+    			if(elem.level == 1) {
+    				siteMapAddHTML += '<span class="accordion-btn sitemap09">'+ elem.menuNm +'</span>';
+    				siteMapAddHTML += '<div class="panel-content">';
+    				siteMapAddHTML += '		<ul class="sub_menu_list">';
+    			} else {
+    				siteMapAddHTML += '			<li class="has-menu">';
+    				siteMapAddHTML += '				<a href='+((elem.menuUrlAddr) ? contextPath + elem.menuUrlAddr+'?isFooter=Y&siteSeCd='+elem.siteSeCd+'&menuSn='+elem.menuSn+(elem.cnvyVrbr ? '&'+elem.cnvyVrbr : '' ): 'javascript:void(0);')+'  alt="'+elem.menuNm+'">'+elem.menuNm+'</a>';
+    				siteMapAddHTML += '			</li>';
+    			}
+    		});
+    		siteMapAddHTML += '	</ul>';
+    		siteMapAddHTML += '</div>';
+    		$(".accordion").append(siteMapAddHTML);
+    	});
+    }
+    
+    $(".movcontent").each(function(i,v){
+    	$(v).find("a").attr("title" , "행정안전부 안전한티비로 새창 열림");
+    });
+	
+	script.src= "/safekorea-kor/js/actionGuide.js";
+    $("body").append(script);
+});
+
+
+
+ $("body").on("click",".pdf-down",function(){
+ 	safeKorea.guideFileDown('');
+ });
+
+ 
+/* $("input , select").each(function(){
+	var id = $(this).attr("id");
+	if(id){
+		if($(this).prev().prop("tagName") != 'LABEL' && $(this).next().prop("tagName") != 'LABEL' && $(this).parent().prop("tagName") != 'LABEL'){
+			$(this).before("<label for='"+id+"' class='sr-only'>" + $(this).attr("title") + "</label>") 
+		}
+	}
+}); */
+</script>
+
+
+<script>
+$(document).ready(function() {
+	if(''){
+		$("#korfooter").hide();
+	} else {
+		$("#korfooter").show();
+	}
+	
+	//aria-expanded 초기값 설정
+	 $(".tab-list").each(function(index){
+		if($(".tab-list.active").attr("aria-label") == undefined){
+			if(this.classList.contains("active")){
+	            $(this).attr("aria-expanded" , "true");
+	        }else{
+	            $(this).attr("aria-expanded" , "false");
+	        }	
+		}
+	});
+	
+	 $("#searchForm").on("submit" , function(e){
+		    e.preventDefault();
+	 });
+
+	$("#searchForm").on("keydown",'input', function(e){
+	    if(e.which === 13){
+	        if($(".icon-search").length > 0){
+	            $(".icon-search").trigger("click");
+	        }
+	    }
+	});
+	
+});
+
+function onclickButton(st){
+    document.title = document.title + " | " + $(st).text();
+    $(".tab-content").hide();
+    $(".tab-list").removeClass("active");
+    $(st).addClass("active");
+    //$(".tab-list").attr("aria-label" , "");
+    $(".tab-list").attr("aria-expanded" , "false");
+    //$(st).attr("aria-label" , $(st).text() + " 선택됨");
+    $(st).attr("aria-expanded" , "true");
+    var s = $(st).data("status");
+    $(".tab-content").eq(s).show();
+}
+
+//if($(".gnb-list").find("li").eq(1).find("a").text() === "ENG")(
+//	$(".nav").find(".active").attr("title",$(".nav").find(".active").text() + "페이지가 선택됨");
+	//$(".nav").find(".active").attr("title","선택됨");
+//) 
+window.onpageshow = function(e){
+	if(e.persisted || (window.performance && window.performance.navigation.type == 2)){
+		$(".form-field #keyword").val("");
+	}
+}
+
+</script>
+
+
+</html>

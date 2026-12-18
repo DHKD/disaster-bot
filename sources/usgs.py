@@ -1,0 +1,72 @@
+"""USGS 전세계 지진 (FDSN event API, 실시간)."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+from core import SEOUL, Event, fmt_time, haversine_km, http_get, mag_color
+
+URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
+PAGER = {"green": "🟢 녹색", "yellow": "🟡 황색", "orange": "🟠 주황", "red": "🔴 적색"}
+
+
+class UsgsEvent(Event):
+    def significant_change(self, old: str) -> bool:
+        try:
+            omag, oalert, otsu = old.split("|")
+            nmag, nalert, ntsu = self.version.split("|")
+            return (abs(float(nmag) - float(omag)) >= 0.3
+                    or (nalert != oalert and nalert != "")
+                    or (ntsu == "1" and otsu != "1"))
+        except ValueError:
+            return False
+
+
+class Usgs:
+    name = "usgs"
+
+    def __init__(self, env):
+        self.interval = int(env.get("USGS_INTERVAL", "30"))
+        self.min_mag = float(env.get("MIN_MAGNITUDE", "4.0"))
+        self.urgent_mag = float(env.get("URGENT_MAGNITUDE", "7.0"))
+
+    def fetch(self) -> list[Event]:
+        start = datetime.now(timezone.utc) - timedelta(hours=24)
+        data = http_get(URL, params={
+            "format": "geojson", "minmagnitude": self.min_mag, "orderby": "time",
+            "starttime": start.strftime("%Y-%m-%dT%H:%M:%S"), "limit": 500,
+        }).json()
+        return [self.parse(f) for f in reversed(data.get("features", []))]
+
+    def parse(self, f: dict) -> Event:
+        p = f["properties"]
+        lon, lat, depth = (f["geometry"]["coordinates"] + [None] * 3)[:3]
+        mag = float(p.get("mag") or 0)
+        t = datetime.fromtimestamp(p["time"] / 1000, timezone.utc)
+        alert = p.get("alert") or ""
+        tsunami = "1" if p.get("tsunami") else "0"
+        place = p.get("place") or "위치 미상"
+        fields = [
+            ("규모", f"**M {mag:.1f}** ({p.get('magType') or '?'})", True),
+            ("깊이", f"{depth:.1f} km" if depth is not None else "-", True),
+            ("발생 시각", fmt_time(t), False),
+            ("진앙", f"[{lat:.3f}, {lon:.3f}](https://www.google.com/maps?q={lat},{lon}&z=5)", True),
+            ("서울과의 거리", f"약 {haversine_km(lat, lon, *SEOUL):,.0f} km", True),
+        ]
+        if tsunami == "1":
+            fields.append(("🌊 쓰나미", "쓰나미 관련 정보가 발표된 지진입니다. tsunami.gov 를 확인하세요.", False))
+        if alert:
+            fields.append(("PAGER 피해 추정", PAGER.get(alert, alert), True))
+        if p.get("mmi"):
+            fields.append(("최대 진도(MMI)", f"{p['mmi']:.1f}", True))
+        if p.get("felt"):
+            fields.append(("유감 신고", f"{p['felt']:,}건", True))
+        status = {"automatic": "자동 분석(속보)", "reviewed": "분석관 검토 완료"}.get(
+            p.get("status"), p.get("status") or "")
+        return UsgsEvent(
+            key=f["id"], category="earthquake",
+            title=f"🌍 M {mag:.1f} 지진 — {place}",
+            url=p.get("url"), color=mag_color(mag), fields=fields, time=t,
+            footer=f"USGS · {status} · {f['id']}",
+            version=f"{mag:.1f}|{alert}|{tsunami}",
+            urgent=mag >= self.urgent_mag or alert in ("orange", "red"),
+        )

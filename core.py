@@ -1,0 +1,114 @@
+"""공통 자료구조와 유틸리티."""
+from __future__ import annotations
+
+import html
+import math
+import re
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+KST = timezone(timedelta(hours=9))
+USER_AGENT = "disaster-alert-bot/1.0"
+SEOUL = (37.5665, 126.9780)
+
+_session = requests.Session()
+_session.headers["User-Agent"] = USER_AGENT
+
+
+def _request(method: str, url: str, retries: int = 2, **kw) -> requests.Response:
+    """일시적인 연결 오류·5xx는 짧게 재시도한다."""
+    kw.setdefault("timeout", 20)
+    for attempt in range(retries + 1):
+        try:
+            r = _session.request(method, url, **kw)
+            if r.status_code < 500 or attempt == retries:
+                r.raise_for_status()
+                return r
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == retries:
+                raise
+        time.sleep(1.5 * (attempt + 1))
+    raise AssertionError("unreachable")
+
+
+def http_get(url: str, **kw) -> requests.Response:
+    return _request("GET", url, **kw)
+
+
+@dataclass
+class Event:
+    """디스코드에 올릴 하나의 재난 정보."""
+
+    key: str                      # 소스 내 고유 ID
+    category: str                 # earthquake / tsunami / volcano / global / korea
+    title: str
+    description: str = ""
+    url: str | None = None
+    color: int = 0x95A5A6
+    fields: list[tuple[str, str, bool]] = field(default_factory=list)
+    time: datetime | None = None
+    footer: str = ""
+    version: str = ""             # 값이 '의미 있게' 바뀌면 갱신 게시
+    urgent: bool = False          # True면 멘션(ALERT_MENTION) 포함
+    image: str | None = None
+
+    def significant_change(self, old_version: str) -> bool:
+        return False
+
+    def enrich(self) -> None:
+        """게시 직전에만 호출: 전문 본문 등 추가 조회가 필요한 내용을 채운다."""
+
+    def to_embed(self, update: bool = False) -> dict:
+        title = ("🔄 [갱신] " if update else "") + self.title
+        e: dict = {"title": title[:256], "color": self.color}
+        if self.description:
+            e["description"] = self.description[:4000]
+        if self.url:
+            e["url"] = self.url
+        if self.fields:
+            e["fields"] = [
+                {"name": n[:256], "value": (v or "-")[:1024], "inline": i}
+                for n, v, i in self.fields[:25]
+            ]
+        if self.time:
+            e["timestamp"] = self.time.astimezone(timezone.utc).isoformat()
+        if self.footer:
+            e["footer"] = {"text": self.footer[:2048]}
+        if self.image:
+            e["image"] = {"url": self.image}
+        return e
+
+
+def fmt_time(dt: datetime) -> str:
+    """KST와 UTC를 함께 표기."""
+    k = dt.astimezone(KST)
+    u = dt.astimezone(timezone.utc)
+    return f"{k:%Y-%m-%d %H:%M:%S} KST\n{u:%Y-%m-%d %H:%M:%S} UTC"
+
+
+def haversine_km(lat1, lon1, lat2, lon2) -> float:
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = (math.sin((p2 - p1) / 2) ** 2
+         + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2)
+    return 6371.0 * 2 * math.asin(math.sqrt(a))
+
+
+def strip_html(s: str) -> str:
+    s = re.sub(r"(?i)<(?:\w+:)?br\s*/?>|</(?:\w+:)?(?:p|div|li|tr)>", "\n", s or "")
+    s = re.sub(r"<[^>]+>", "", s)
+    s = html.unescape(s).replace("\xa0", " ")
+    s = re.sub(r"[ \t]+", " ", s)
+    return re.sub(r"\n\s*\n+", "\n", s).strip()
+
+
+def mag_color(mag: float) -> int:
+    if mag >= 7:
+        return 0x8E0000
+    if mag >= 6:
+        return 0xE74C3C
+    if mag >= 5:
+        return 0xE67E22
+    return 0xF1C40F

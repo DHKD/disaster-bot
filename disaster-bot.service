@@ -1,0 +1,14 @@
+# sudo cp disaster-bot.service /etc/systemd/system/ && sudo systemctl enable --now disaster-bot
+[Unit]
+Description=Disaster alert Discord bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/disaster-bot
+ExecStart=/usr/bin/python3 /opt/disaster-bot/bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
