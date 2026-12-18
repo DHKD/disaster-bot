@@ -40,8 +40,14 @@ class Discord:
         return None
 
     def send(self, ev: Event, update: bool = False) -> bool:
-        payload: dict = {"embeds": [ev.to_embed(update)]}
-        if ev.urgent and self.mention:
+        ok = self._post(ev, {"embeds": [ev.to_embed(update)]})
+        tr = ev.to_translation_embed()
+        if ok and tr:  # 번역은 원문 바로 뒤에 별도 메시지로 (임베드 길이 제한 때문)
+            self._post(ev, {"embeds": [tr]}, mention=False)
+        return ok
+
+    def _post(self, ev: Event, payload: dict, mention: bool = True) -> bool:
+        if mention and ev.urgent and self.mention:
             payload["content"] = self.mention
             payload["allowed_mentions"] = {"parse": ["everyone", "roles", "users"]}
         if self.dry_run:
@@ -49,6 +55,8 @@ class Discord:
             print(f"\n--- [{ev.category}] {e['title']}\n{e.get('description', '')}")
             for f in e.get("fields", []):
                 print(f"  {f['name']}: {f['value']!r}")
+            if e.get("footer", {}).get("text", "").startswith("자동 번역"):
+                print("  (번역 메시지)")
             return True
         url, headers = self._target(ev.category)
         headers = {**headers, "User-Agent": USER_AGENT}

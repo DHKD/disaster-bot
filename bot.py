@@ -59,7 +59,8 @@ class State:
         tmp.replace(self.path)
 
 
-def run_source(src, state: State, discord: Discord, backfill: int) -> None:
+def run_source(src, state: State, discord: Discord, backfill: int,
+               translate: bool = False) -> None:
     events = src.fetch()
     first_run = src.name not in state.data
     seen = state.data.setdefault(src.name, {})
@@ -84,6 +85,11 @@ def run_source(src, state: State, discord: Discord, backfill: int) -> None:
             ev.enrich()
         except Exception as e:
             log.warning("[%s] 상세 조회 실패(요약만 게시): %s", src.name, e)
+        if translate:
+            try:
+                ev.translate()
+            except Exception as e:
+                log.warning("[%s] 번역 실패(원문만 게시): %s", src.name, e)
         if not discord.send(ev, update=update):
             break  # 전송 실패 시 기록하지 않고 다음 주기에 재시도
         seen[ev.key] = ev.version
@@ -102,6 +108,7 @@ def main() -> None:
     discord = Discord(env)
     state = State(Path(env.get("STATE_FILE", HERE / "state.json")))
     backfill = int(env.get("BACKFILL", "0"))
+    translate = env.get("TRANSLATE", "1") != "0"
     once = "--once" in sys.argv
     log.info("시작: %s", ", ".join(f"{s.name}({s.interval}s)" for s in sources))
 
@@ -112,7 +119,7 @@ def main() -> None:
             if time.monotonic() < next_run[src.name]:
                 continue
             try:
-                run_source(src, state, discord, backfill)
+                run_source(src, state, discord, backfill, translate)
                 fails[src.name] = 0
                 delay = src.interval
             except Exception as e:

@@ -53,6 +53,7 @@ class UsgsVolcano:
             time=datetime.fromtimestamp(int(r["sent_unixtime"]), timezone.utc),
             fields=[("발표 기관", r.get("obs_fullname") or "-", False)],
             footer="USGS Volcano Hazards Program (HANS)",
+            en_title=f"{r.get('volcanoes') or 'Volcano'} — {r.get('notice_type_title', '')}",
         )
         ev.data_url = r.get("notice_data")
         return ev

@@ -54,6 +54,28 @@ class Event:
     version: str = ""             # 값이 '의미 있게' 바뀌면 갱신 게시
     urgent: bool = False          # True면 멘션(ALERT_MENTION) 포함
     image: str | None = None
+    en_title: str = ""            # 영어 제목 (번역 대상). 비어 있으면 번역하지 않음
+    en_body: str = ""             # 영어 본문 (번역 대상). 비어 있으면 description 사용
+    ko_title: str = ""            # 번역 결과
+    ko_body: str = ""
+
+    def translate(self) -> None:
+        """영어 전문을 한국어로 번역해 둔다 (원문 뒤에 이어서 게시)."""
+        if not self.en_title:
+            return
+        ko = translate_ko(self.en_title + "\n" + (self.en_body or self.description))
+        self.ko_title, _, self.ko_body = ko.partition("\n")
+
+    def to_translation_embed(self) -> dict | None:
+        if not self.ko_title:
+            return None
+        e: dict = {"title": f"🇰🇷 [번역] {self.ko_title.strip()}"[:256], "color": self.color,
+                   "footer": {"text": "자동 번역(Google) · 부정확할 수 있으니 원문을 우선하세요"}}
+        if self.ko_body.strip():
+            e["description"] = self.ko_body.strip()[:4000]
+        if self.url:
+            e["url"] = self.url
+        return e
 
     def significant_change(self, old_version: str) -> bool:
         return False
@@ -112,3 +134,42 @@ def mag_color(mag: float) -> int:
     if mag >= 5:
         return 0xE67E22
     return 0xF1C40F
+
+
+def unwrap(text: str) -> str:
+    """고정폭으로 줄바꿈된 전문을 문단 단위로 이어 붙인다 (번역 품질용)."""
+    out: list[str] = []
+    for line in text.replace("\r", "").split("\n"):
+        st = line.strip()
+        new_block = (not st or st.startswith(("*", "-", "$$", "...")) or not out or not out[-1]
+                     or out[-1].startswith(("---", "...", "$$")) or out[-1].endswith(":"))
+        if new_block:
+            out.append(st)
+        else:
+            out[-1] += " " + st
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+
+
+def translate_ko(text: str) -> str:
+    """영어 → 한국어 (키가 필요 없는 구글 번역 엔드포인트). 실패 시 예외."""
+    chunks, cur = [], ""
+    for line in text.split("\n"):
+        while len(line) > 1200:  # 아주 긴 문단은 문장 경계에서 자른다
+            cut = line.rfind(". ", 0, 1200) + 1 or 1200
+            chunks.append(cur + line[:cut]) if cur else chunks.append(line[:cut])
+            cur, line = "", line[cut:].lstrip()
+        if len(cur) + len(line) > 1200 and cur:
+            chunks.append(cur.rstrip("\n"))
+            cur = ""
+        cur += line + "\n"
+    if cur.strip():
+        chunks.append(cur.rstrip("\n"))
+    out = []
+    for c in chunks:
+        if not c.strip():
+            out.append(c)
+            continue
+        data = http_get("https://translate.googleapis.com/translate_a/single", params={
+            "client": "gtx", "sl": "en", "tl": "ko", "dt": "t", "q": c}).json()
+        out.append("".join(seg[0] for seg in data[0] if seg and seg[0]))
+    return "\n".join(out)

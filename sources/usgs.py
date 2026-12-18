@@ -1,15 +1,35 @@
 """USGS 전세계 지진 (FDSN event API, 실시간)."""
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 
-from core import SEOUL, Event, fmt_time, haversine_km, http_get, mag_color
+from core import SEOUL, Event, fmt_time, haversine_km, http_get, mag_color, translate_ko
 
 URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 PAGER = {"green": "🟢 녹색", "yellow": "🟡 황색", "orange": "🟠 주황", "red": "🔴 적색"}
 
 
+def _compass(abbr: str) -> str:
+    w = {"N": "north", "S": "south", "E": "east", "W": "west"}
+    if len(abbr) == 3:
+        return f"{w[abbr[0]]}-{w[abbr[1]]}{w[abbr[2]]}"
+    return "".join(w[c] for c in abbr)
+
+
 class UsgsEvent(Event):
+    place: str = ""
+
+    def translate(self) -> None:
+        """지명만 번역해 제목에 한국어를 함께 표기한다."""
+        if not self.place:
+            return
+        full = re.sub(r"(?<=km )([NSEW]{1,3})(?= of )",   # SSE → south-southeast
+                      lambda m: _compass(m.group(1)), self.place)
+        ko = translate_ko(full).strip()
+        if ko and ko != self.place:
+            self.title = self.title.replace(self.place, f"{ko} ({self.place})")
+
     def significant_change(self, old: str) -> bool:
         try:
             omag, oalert, otsu = old.split("|")
@@ -62,7 +82,7 @@ class Usgs:
             fields.append(("유감 신고", f"{p['felt']:,}건", True))
         status = {"automatic": "자동 분석(속보)", "reviewed": "분석관 검토 완료"}.get(
             p.get("status"), p.get("status") or "")
-        return UsgsEvent(
+        ev = UsgsEvent(
             key=f["id"], category="earthquake",
             title=f"🌍 M {mag:.1f} 지진 — {place}",
             url=p.get("url"), color=mag_color(mag), fields=fields, time=t,
@@ -70,3 +90,5 @@ class Usgs:
             version=f"{mag:.1f}|{alert}|{tsunami}",
             urgent=mag >= self.urgent_mag or alert in ("orange", "red"),
         )
+        ev.place = place if p.get("place") else ""
+        return ev

@@ -85,6 +85,37 @@ class Sources(unittest.TestCase):
         self.assertEqual([e for e in (KoreaSms({"KR_SMS_MIN_STEP": "긴급재난"}).make(r) for r in rows) if e], [])
 
 
+class Translation(unittest.TestCase):
+    def test_unwrap_joins_wrapped_lines(self):
+        from core import unwrap
+        t = "EVALUATION\n----------\n * There is no tsunami danger for the U.S. West Coast, British \n   Columbia, or Alaska. \n\n * Next item\n"
+        self.assertEqual(unwrap(t), "EVALUATION\n----------\n* There is no tsunami danger for the U.S. West Coast, British Columbia, or Alaska.\n\n* Next item")
+
+    def test_translation_embed(self):
+        import core
+        from sources import usgs
+        orig = core.translate_ko
+        try:
+            core.translate_ko = lambda text: "제목\n본문 " + str(len(text))
+            e = Event(key="k", category="x", title="🌊 T", description="body", en_title="T")
+            self.assertIsNone(e.to_translation_embed())
+            e.translate()
+            self.assertEqual(e.to_translation_embed()["title"], "🇰🇷 [번역] 제목")
+            k = Event(key="k", category="x", title="한글")      # 국내 소스는 번역 안 함
+            k.translate()
+            self.assertIsNone(k.to_translation_embed())
+            seen = []
+            usgs.translate_ko = lambda text: seen.append(text) or "로렌가우 남남동쪽 100km"
+            q = Usgs({}).parse(json.loads((FX / "usgs.json").read_text())["features"][0])
+            q.place, q.title = "100 km SSE of Lorengau", "M 4.9 지진 — 100 km SSE of Lorengau"
+            q.translate()
+            self.assertEqual(seen, ["100 km south-southeast of Lorengau"])
+            self.assertEqual(q.title, "M 4.9 지진 — 로렌가우 남남동쪽 100km (100 km SSE of Lorengau)")
+        finally:
+            core.translate_ko = orig
+            usgs.translate_ko = orig
+
+
 class FakeDiscord:
     def __init__(self):
         self.sent, self.ok = [], True

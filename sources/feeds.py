@@ -86,6 +86,7 @@ class FeedSource:
             title=f"{self.emoji} {it.get('title', '(제목 없음)')}",
             description=it["_body"][:1500], url=it.get("link") or None,
             color=self.color, time=it["_time"], footer=label,
+            en_title=it.get("title", ""),
         )
 
 
@@ -155,5 +156,5 @@ class Gdacs(FeedSource):
             description=it["_body"][:1000], url=it.get("link") or None, color=color,
             fields=fields, time=_parse_date(it.get("fromdate")) or it["_time"],
             footer="GDACS (Global Disaster Alert and Coordination System)",
-            version=level, urgent=rank >= 3,
+            version=level, urgent=rank >= 3, en_title=it.get("title", ""),
         )

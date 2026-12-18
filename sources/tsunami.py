@@ -5,7 +5,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-from core import Event, http_get, strip_html
+from core import Event, http_get, strip_html, unwrap
 
 A = "{http://www.w3.org/2005/Atom}"
 FEEDS = {
@@ -35,6 +35,7 @@ class TsunamiEvent(Event):
             self.urgent, self.color = False, 0x1F6FEB
         if len(text) > 3300:
             text = text[:3300].rsplit("\n", 1)[0] + "\n… (이하 생략, 원문 링크 참고)"
+        self.en_body = (self.description.replace("**", "") + "\n\n" + unwrap(text)).strip()
         self.description = (self.description + f"\n**전문**\n```\n{text}\n```").strip()
 
 
@@ -99,6 +100,7 @@ class Tsunami:
         return TsunamiEvent(
             key=key, category="tsunami", title=title, description=body,
             color=0xC0392B if urgent else 0x1F6FEB, time=t, footer=label, urgent=urgent,
+            en_title=kind_title + (f" — {place}" if place else ""), en_body=body.replace("**", ""),
         )
 
 
