@@ -42,14 +42,14 @@ class KoreaSms:
 
     def fetch(self) -> list[Event]:
         try:
-            rows = self.parse_list(http_get(SMS_LIST, timeout=40).text)
+            rows = self.parse_list(http_get(SMS_LIST, timeout=15, retries=1).text)
             if not rows:
                 raise ValueError("목록 페이지에서 재난문자를 찾지 못함")
         except Exception:
             # 목록 페이지가 실패하면 메인 화면용 JSON(최근 2건)으로 대체
             rows = [{"sn": str(r["smsTrsmSn"]), "kind": r.get("dsstrSeNm"), "msg": r.get("msgCn"),
                      "time": r.get("creatDt"), "step": r.get("emrgncyStepNm"),
-                     "area": r.get("rcvAreaNm")} for r in http_get(SMS_JSON).json()]
+                     "area": r.get("rcvAreaNm")} for r in http_get(SMS_JSON, timeout=15, retries=1).json()]
         events = {e.key: e for e in (self.make(r) for r in rows) if e}
         return sorted(events.values(), key=lambda e: (e.time, int(e.key)))
 
@@ -103,7 +103,7 @@ class KmaEarthquake:
         self.urgent_mag = float(env.get("KR_URGENT_MAGNITUDE", "4.0"))
 
     def fetch(self) -> list[Event]:
-        events = self.parse(http_get(KMA_URL).text)
+        events = self.parse(http_get(KMA_URL, timeout=15, retries=1).text)
         if not events:
             raise ValueError("기상청 지진 목록을 해석하지 못함")
         return [e for e in events if float(e.version) >= self.min_mag]
