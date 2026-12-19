@@ -21,6 +21,8 @@ _session.headers["User-Agent"] = USER_AGENT
 def _request(method: str, url: str, retries: int = 2, **kw) -> requests.Response:
     """일시적인 연결 오류·5xx는 짧게 재시도한다."""
     kw.setdefault("timeout", 20)
+    if not isinstance(kw["timeout"], tuple):
+        kw["timeout"] = (6, kw["timeout"])   # 연결은 6초 안에 안 되면 포기 (막힌 사이트가 전체를 붙잡지 않게)
     for attempt in range(retries + 1):
         try:
             r = _session.request(method, url, **kw)
