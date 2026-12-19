@@ -46,10 +46,11 @@ python3 bot.py
 누르면, 약 5시간씩 감시하고 끝날 때마다 스스로 다음 실행을 시작합니다 (Secrets에 `DISCORD_WEBHOOK_URL`
 필요, 재난문자는 GitHub 서버에서 접속이 막혀 꺼짐). 집 봇과 동시에 돌리면 알림이 두 번 올라옵니다.
 
-## AI 사후 분석 (준비 중)
+## AI 사후 분석
 
-큰 재난에 AI 분석 글을 이어 올리는 기능의 뼈대(`analysis.py`)만 들어 있고 기본값은 꺼져 있습니다.
-구상과 남은 작업은 [docs/ai-analysis.md](docs/ai-analysis.md)를 보세요.
+큰 재난에 AI 분석 글을 이어 올리는 기능입니다. 기본값은 꺼져 있고, 집 컴퓨터의 로컬 모델(Ollama)로
+돌립니다. 켜는 방법은 [docs/home-setup.md](docs/home-setup.md), 구상과 남은 작업은
+[docs/ai-analysis.md](docs/ai-analysis.md)를 보세요.
 
 ## 테스트
 

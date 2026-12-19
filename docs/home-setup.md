@@ -79,3 +79,18 @@ journalctl -u disaster-bot -f      # 로그 보기
 variables → Actions → Variables 에 `RUN_ON_GITHUB` = `1` 을 만들고 Actions 탭에서
 disaster-alerts → Run workflow 를 누른다. 돌아와서는 변수를 지우고(또는 `0`) 실행 중인 것을
 Cancel 한 뒤 집 봇을 다시 켠다.
+
+## 6. AI 분석 (로컬 모델)
+
+1. [Ollama](https://ollama.com) 를 설치하고 모델을 내려받는다: `ollama pull <모델 이름>`
+   (Qwen 27B급. `ollama list` 로 설치된 이름을 확인).
+2. `.env` 에 `OLLAMA_MODEL=<모델 이름>` 을 넣는다.
+3. 디스코드에 올리지 않고 화면으로 시험한다:
+   - `python try_analysis.py` — 지난 24시간에서 가장 큰 지진을 분석
+   - `python try_analysis.py us7000abcd` — 지진 ID를 지정 (같은 지진으로 모델을 비교할 때)
+
+   끝에 걸린 시간과 글자 수가 나온다. 한국어 품질, 걸린 시간, 지어내는 정도를 본다.
+4. 괜찮으면 `.env` 에 `ANALYSIS_BACKEND=ollama` 를 넣고 봇을 다시 시작한다. 대상 재난이 올라오고
+   45분 뒤 "🧠 [AI 분석]" 글이 이어 올라온다. 분석이 도는 동안에도 알림은 계속 올라간다.
+
+분석이 실패하면(모델이 꺼져 있음 등) 로그에 "분석 실패"만 남기고 알림은 그대로 돈다.

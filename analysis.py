@@ -1,15 +1,20 @@
-"""AI 사후 분석 (뼈대).
+"""AI 사후 분석.
 
 큰 재난이 게시되면 일정 시간 뒤 AI 모델에게 분석을 시켜 "AI 분석" 글로 이어서 올린다.
-지금은 구조만 있고 AI 호출부(백엔드)는 비어 있다 — 기본값 ANALYSIS_BACKEND=off 에서는
-아무 일도 하지 않는다. 구상은 docs/ai-analysis.md 참고.
+기본값 ANALYSIS_BACKEND=off 에서는 아무 일도 하지 않는다. ollama 로 두면 집 컴퓨터의 로컬
+모델이 분석한다 (Claude API 쪽은 아직 비어 있음). 구상은 docs/ai-analysis.md 참고.
 """
 from __future__ import annotations
 
 import logging
+import re
+import threading
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
+
+import requests
 
 from core import Event
 
@@ -26,15 +31,42 @@ class Backend:
 
 
 class OllamaBackend(Backend):
-    """집 컴퓨터의 로컬 모델 (Ollama). TODO: 집에서 구현·시험."""
+    """집 컴퓨터의 로컬 모델 (Ollama). 스트리밍 없이 /api/chat 을 호출한다."""
 
     def __init__(self, env):
-        self.url = env.get("OLLAMA_URL", "http://localhost:11434")
-        self.model = env.get("OLLAMA_MODEL", "")       # 설치한 모델 이름
-        self.search = env.get("ANALYSIS_SEARCH", "0") == "1"   # 모델이 스스로 웹 검색
+        self.url = env.get("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+        self.model = env.get("OLLAMA_MODEL", "")       # 설치한 모델 이름 (ollama list)
+        self.timeout = float(env.get("OLLAMA_TIMEOUT", "600"))    # 응답 한 번을 기다릴 시간(초)
+        self.num_ctx = int(env.get("OLLAMA_NUM_CTX", "16384"))    # 모델이 한 번에 읽는 길이(토큰)
+        self.search = env.get("ANALYSIS_SEARCH", "0") == "1"   # 모델이 스스로 웹 검색 (예정)
+
+    def chat(self, messages: list[dict]) -> dict:
+        """모델을 한 번 호출해 응답 메시지를 돌려준다."""
+        if not self.model:
+            raise RuntimeError("OLLAMA_MODEL 이 비어 있습니다 (.env 에 설치한 모델 이름을 넣으세요)")
+        payload = {"model": self.model, "messages": messages, "stream": False,
+                   "options": {"num_ctx": self.num_ctx, "temperature": 0.3}}
+        try:
+            r = requests.post(f"{self.url}/api/chat", json=payload, timeout=(6, self.timeout))
+        except requests.ConnectionError as e:
+            raise RuntimeError(f"Ollama 에 연결할 수 없습니다 ({self.url}) — 실행 중인지 확인하세요") from e
+        if r.status_code >= 400:
+            raise RuntimeError(f"Ollama 오류 {r.status_code}: {r.text[:300]}")
+        return r.json().get("message") or {}
 
     def analyze(self, instructions: str, material: str) -> str:
-        raise NotImplementedError("Ollama 연결은 아직 만들지 않았습니다 (docs/ai-analysis.md)")
+        msg = self.chat([{"role": "system", "content": instructions},
+                         {"role": "user", "content": material}])
+        text = clean_answer(msg.get("content") or "")
+        if not text:
+            raise RuntimeError("모델이 빈 답을 돌려주었습니다")
+        return text
+
+
+def clean_answer(text: str) -> str:
+    """모델이 답 앞에 붙이는 생각 과정(<think>…</think>)을 떼어 낸다."""
+    text = re.sub(r"(?s)<think>.*?</think>", "", text)
+    return text.split("</think>")[-1].strip()
 
 
 class ClaudeBackend(Backend):
@@ -66,6 +98,7 @@ class Analyzer:
         self.kr_min_mag = float(env.get("ANALYSIS_KR_MIN_MAGNITUDE", "3.0"))  # 국내 지진
         self.delay = float(env.get("ANALYSIS_DELAY_MINUTES", "45")) * 60      # 자료가 쌓일 시간
         self.queue: list[Pending] = []
+        self.worker: threading.Thread | None = None
 
     @property
     def enabled(self) -> bool:
@@ -91,17 +124,36 @@ class Analyzer:
             log.info("분석 예약(%d분 뒤): %s", self.delay // 60, ev.title)
 
     def run_due(self, discord) -> None:
-        """시간이 된 분석을 실행해 게시. 메인 루프에서 주기적으로 호출."""
+        """시간이 된 분석을 실행해 게시. 메인 루프에서 주기적으로 호출.
+
+        모델이 답하는 데 몇 분씩 걸리므로 따로 돌린다 (그동안에도 재난 알림은 계속 올라가야 함).
+        그래픽카드가 하나라 분석은 한 번에 하나씩만 한다.
+        """
+        if self.worker and self.worker.is_alive():
+            return
         now = time.monotonic()
         due = [p for p in self.queue if p.due <= now]
+        if not due:
+            return
         self.queue = [p for p in self.queue if p.due > now]
+        self.worker = threading.Thread(target=self._run, args=(due, discord), daemon=True)
+        self.worker.start()
+
+    def _run(self, due: list[Pending], discord) -> None:
         for p in due:
+            start = time.monotonic()
             try:
                 text = self.backend.analyze(load_instructions(), build_material(p.event))
             except Exception as e:
                 log.warning("분석 실패: %s (%s)", p.event.title, e)
                 continue
+            log.info("분석 완료(%.0f초): %s", time.monotonic() - start, p.event.title)
             discord.send(make_post(p.event, text))
+
+    def wait(self) -> None:
+        """돌고 있는 분석이 끝날 때까지 기다린다 (시험용)."""
+        if self.worker:
+            self.worker.join()
 
 
 # ── AI가 스스로 자료를 받아 오는 도구 (구상) ─────────────────────
@@ -159,6 +211,7 @@ def build_material(ev: Event) -> str:
         lines.append("\n[원문]\n" + body)
     if ev.url:
         lines.append(f"\n출처: {ev.url}")
+    lines.append(f"\n현재 시각(UTC): {datetime.now(timezone.utc):%Y-%m-%d %H:%M}")
     return "\n".join(lines)
 
 

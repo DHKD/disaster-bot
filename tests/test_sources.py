@@ -229,20 +229,77 @@ class Analysis(unittest.TestCase):
         big = Event(key="q1", category="earthquake", title="M 7.1", magnitude=7.1,
                     fields=[("깊이", "10 km", True)], description="body")
         a.consider(big)
-        a.run_due(d)                       # 백엔드가 비어 있으면 실패를 기록만 하고 넘어감
+        a.run_due(d)                       # 모델 이름이 없으면 실패를 기록만 하고 넘어감
+        a.wait()
         self.assertEqual((d.sent, a.queue), ([], []))
         a.backend.analyze = lambda instructions, material: "분석문:" + material.splitlines()[0]
         a.consider(big)
         a.run_due(d)
+        a.wait()
         self.assertEqual(d.sent, [("analysis:q1", False)])
         self.assertIn("깊이: 10 km", analysis.build_material(big))
         self.assertIn("사료됨", analysis.load_instructions())
+
+    def test_ollama_backend(self):
+        import analysis
+        with FakeOllama([{"message": {"role": "assistant",
+                                      "content": "<think>생각</think>\n위험도: 주의"}}]) as srv:
+            b = analysis.OllamaBackend({"OLLAMA_URL": srv.url, "OLLAMA_MODEL": "m1",
+                                        "ANALYSIS_TOOLS": "0"})
+            self.assertEqual(b.analyze("지시문", "자료"), "위험도: 주의")
+            (req,) = srv.requests
+            self.assertEqual((req["model"], req["stream"]), ("m1", False))
+            self.assertEqual([m["role"] for m in req["messages"]], ["system", "user"])
+            self.assertNotIn("tools", req)
+            with self.assertRaisesRegex(RuntimeError, "빈 답"):
+                b.analyze("지시문", "자료")              # 준비한 응답이 떨어지면 빈 답
+        with self.assertRaisesRegex(RuntimeError, "OLLAMA_MODEL"):
+            analysis.OllamaBackend({}).analyze("지시문", "자료")
+        with self.assertRaisesRegex(RuntimeError, "연결할 수 없습니다"):
+            analysis.OllamaBackend({"OLLAMA_URL": "http://127.0.0.1:9", "OLLAMA_MODEL": "m"}
+                                   ).analyze("지시문", "자료")
 
     def test_sources_set_magnitude(self):
         q = Usgs({}).parse(json.loads((FX / "usgs.json").read_text())["features"][0])
         self.assertIsInstance(q.magnitude, float)
         k = KmaEarthquake({}).parse((FX / "kma.html").read_text("utf-8"))[-1]
         self.assertEqual(k.magnitude, 2.0)
+
+
+class FakeOllama:
+    """준비한 응답을 차례로 돌려주는 가짜 Ollama 서버 (받은 요청을 기록)."""
+
+    def __init__(self, replies):
+        import http.server
+        import threading
+        self.requests, replies = [], list(replies)
+        outer = self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                outer.requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                reply = replies.pop(0) if replies else {"message": {"role": "assistant", "content": ""}}
+                status = reply.pop("status", 200) if isinstance(reply, dict) else 200
+                body = json.dumps(reply).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self.server.shutdown()
+        self.server.server_close()
 
 
 class FakeDiscord:
