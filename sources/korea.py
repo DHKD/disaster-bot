@@ -139,7 +139,7 @@ class KmaEarthquake:
                 title=f"🇰🇷 국내 지진 M {mag:.1f} — {c[7]}",
                 url=detail or KMA_URL, color=mag_color(mag + 2), fields=fields, time=t,
                 footer="기상청 국내지진 목록", image=img, version=f"{mag:.1f}",
-                urgent=mag >= self.urgent_mag,
+                urgent=mag >= self.urgent_mag, magnitude=mag,
             ))
         out.sort(key=lambda e: e.time)
         return out

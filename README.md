@@ -40,6 +40,11 @@ python3 bot.py
 다음 실행을 시작합니다. 저장소 Secrets에 `DISCORD_WEBHOOK_URL`을 등록한 뒤 Actions 탭에서
 **Run workflow**를 한 번 누르면 됩니다. 실행이 실패해 고리가 끊기면 다시 한 번 눌러 주세요.
 
+## AI 사후 분석 (준비 중)
+
+큰 재난에 AI 분석 글을 이어 올리는 기능의 뼈대(`analysis.py`)만 들어 있고 기본값은 꺼져 있습니다.
+구상과 남은 작업은 [docs/ai-analysis.md](docs/ai-analysis.md)를 보세요.
+
 ## 테스트
 
 ```bash

@@ -28,6 +28,7 @@ def load_dotenv(path: Path) -> None:
 
 load_dotenv(HERE / ".env")
 
+from analysis import Analyzer  # noqa: E402
 from discord_out import Discord  # noqa: E402
 from sources.feeds import Gdacs, Volcano  # noqa: E402
 from sources.korea import KmaEarthquake, KoreaSms  # noqa: E402
@@ -60,7 +61,7 @@ class State:
 
 
 def run_source(src, state: State, discord: Discord, backfill: int,
-               translate: bool = False) -> None:
+               translate: bool = False, analyzer: Analyzer | None = None) -> None:
     events = src.fetch()
     first_run = src.name not in state.data
     seen = state.data.setdefault(src.name, {})
@@ -94,6 +95,8 @@ def run_source(src, state: State, discord: Discord, backfill: int,
             break  # 전송 실패 시 기록하지 않고 다음 주기에 재시도
         seen[ev.key] = ev.version
         sent += 1
+        if analyzer and not update:
+            analyzer.consider(ev)
         log.info("[%s] 게시%s: %s", src.name, "(갱신)" if update else "", ev.title)
     if sent or first_run:
         state.save()
@@ -109,6 +112,7 @@ def main() -> None:
     state = State(Path(env.get("STATE_FILE", HERE / "state.json")))
     backfill = int(env.get("BACKFILL", "0"))
     translate = env.get("TRANSLATE", "1") != "0"
+    analyzer = Analyzer(env)   # ANALYSIS_BACKEND=off(기본)이면 아무 일도 하지 않음
     once = "--once" in sys.argv
     # --duration N: N초 동안만 돌고 정상 종료 (GitHub Actions에서 이어 달리기용)
     deadline = None
@@ -123,7 +127,7 @@ def main() -> None:
             if time.monotonic() < next_run[src.name]:
                 continue
             try:
-                run_source(src, state, discord, backfill, translate)
+                run_source(src, state, discord, backfill, translate, analyzer)
                 fails[src.name] = 0
                 delay = src.interval
             except Exception as e:
@@ -132,6 +136,8 @@ def main() -> None:
                 delay = min(src.interval * 2 ** min(fails[src.name], 5), 600)
                 log.warning("[%s] 조회 실패(%d회): %s", src.name, fails[src.name], e)
             next_run[src.name] = time.monotonic() + delay
+        if analyzer.enabled:
+            analyzer.run_due(discord)
         if once or (deadline and time.monotonic() >= deadline):
             break
         time.sleep(1)

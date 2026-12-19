@@ -116,6 +116,45 @@ class Translation(unittest.TestCase):
             usgs.translate_ko = orig
 
 
+class Analysis(unittest.TestCase):
+    def test_off_by_default(self):
+        from analysis import Analyzer
+        a = Analyzer({})
+        self.assertFalse(a.enabled)
+        a.consider(Event(key="k", category="earthquake", title="t", magnitude=8.0))
+        self.assertEqual(a.queue, [])
+
+    def test_targets_queue_and_post(self):
+        import analysis
+        a = analysis.Analyzer({"ANALYSIS_BACKEND": "ollama", "ANALYSIS_DELAY_MINUTES": "0"})
+        ev = lambda **k: Event(key="k", title="t", **k)
+        self.assertTrue(a.wants(ev(category="earthquake", magnitude=6.0)))
+        self.assertFalse(a.wants(ev(category="earthquake", magnitude=5.9)))
+        self.assertTrue(a.wants(ev(category="korea", magnitude=3.5)))
+        self.assertFalse(a.wants(ev(category="korea")))               # 재난문자
+        self.assertTrue(a.wants(ev(category="tsunami", urgent=True)))
+        self.assertFalse(a.wants(ev(category="tsunami")))
+        self.assertFalse(a.wants(ev(category="volcano", urgent=True)))
+        d = FakeDiscord()
+        big = Event(key="q1", category="earthquake", title="M 7.1", magnitude=7.1,
+                    fields=[("깊이", "10 km", True)], description="body")
+        a.consider(big)
+        a.run_due(d)                       # 백엔드가 비어 있으면 실패를 기록만 하고 넘어감
+        self.assertEqual((d.sent, a.queue), ([], []))
+        a.backend.analyze = lambda instructions, material: "분석문:" + material.splitlines()[0]
+        a.consider(big)
+        a.run_due(d)
+        self.assertEqual(d.sent, [("analysis:q1", False)])
+        self.assertIn("깊이: 10 km", analysis.build_material(big))
+        self.assertIn("사료됨", analysis.load_instructions())
+
+    def test_sources_set_magnitude(self):
+        q = Usgs({}).parse(json.loads((FX / "usgs.json").read_text())["features"][0])
+        self.assertIsInstance(q.magnitude, float)
+        k = KmaEarthquake({}).parse((FX / "kma.html").read_text("utf-8"))[-1]
+        self.assertEqual(k.magnitude, 2.0)
+
+
 class FakeDiscord:
     def __init__(self):
         self.sent, self.ok = [], True

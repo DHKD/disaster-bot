@@ -56,6 +56,7 @@ class Event:
     version: str = ""             # 값이 '의미 있게' 바뀌면 갱신 게시
     urgent: bool = False          # True면 멘션(ALERT_MENTION) 포함
     image: str | None = None
+    magnitude: float | None = None  # 지진 규모 (AI 분석 대상 판단용)
     en_title: str = ""            # 영어 제목 (번역 대상). 비어 있으면 번역하지 않음
     en_body: str = ""             # 영어 본문 (번역 대상). 비어 있으면 description 사용
     ko_title: str = ""            # 번역 결과

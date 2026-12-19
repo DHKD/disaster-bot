@@ -91,4 +91,5 @@ class Usgs:
             urgent=mag >= self.urgent_mag or alert in ("orange", "red"),
         )
         ev.place = place if p.get("place") else ""
+        ev.magnitude = mag
         return ev
