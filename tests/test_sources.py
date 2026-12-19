@@ -85,6 +85,92 @@ class Sources(unittest.TestCase):
         self.assertEqual([e for e in (KoreaSms({"KR_SMS_MIN_STEP": "긴급재난"}).make(r) for r in rows) if e], [])
 
 
+class JmaSource(unittest.TestCase):
+    def setUp(self):
+        from sources.jma import Jma, parse_cod
+        self.jma, self.cod = Jma({}), parse_cod
+        self.rows = json.loads((FX / "jma_quake.json").read_text("utf-8"))
+
+    def test_coordinates(self):
+        self.assertEqual(self.cod("+35.9+136.6-10000/"), (35.9, 136.6, 10.0))
+        lat, lon, depth = self.cod("+4341.3+14658.7-52000/")       # 도·분 표기
+        self.assertEqual((round(lat, 2), round(lon, 2), depth), (43.69, 146.98, 52.0))
+        self.assertEqual(self.cod("+51.6+177.0/"), (51.6, 177.0, None))
+
+    def test_quakes_filtered_and_merged(self):
+        evs = self.jma.parse_quakes(self.rows)
+        quakes = [e for e in evs if "일본 기상청 정보" not in e.title]
+        self.assertTrue(quakes)
+        self.assertEqual(len({e.key for e in quakes}), len(quakes))      # 지진당 한 건
+        for e in quakes:
+            mag, _, maxi = e.version.partition("|")
+            self.assertTrue((mag and float(mag) >= 5.5) or maxi in ("4", "5-", "5+", "6-", "6+", "7"), e.title)
+        self.assertFalse(any("福井県嶺北" in e.title for e in evs))         # M2.7 진도1 은 제외
+        special = [e for e in evs if "일본 기상청 정보" in e.title]
+        self.assertTrue(any("後発地震注意情報" in e.title for e in special))
+
+    def test_quake_update_rule(self):
+        from sources.jma import JmaEvent
+        e = JmaEvent(key="k", category="earthquake", title="t", version="6.1|5+")
+        self.assertTrue(e.significant_change("|5+"))      # 속보 뒤 규모 발표
+        self.assertTrue(e.significant_change("6.1|4"))    # 최대 진도 상향
+        self.assertFalse(e.significant_change("6.0|5+"))
+
+    def test_tsunami(self):
+        evs = self.jma.parse_tsunami(json.loads((FX / "jma_tsunami.json").read_text("utf-8")))
+        self.assertEqual(len(evs), 2)
+        self.assertIn("쓰나미 예보", evs[0].title)
+        self.assertFalse(evs[0].urgent)
+        warn = self.jma.parse_tsunami([{"ctt": "1", "eid": "2", "rdt": "2026-12-19T00:00:00+09:00",
+                                        "anm": "能登半島沖", "mag": "7.6", "cod": "+37.5+137.2-10000/",
+                                        "kind": [{"kind": "津波注意報"}, {"kind": "大津波警報"}]}])[0]
+        self.assertIn("대형 쓰나미 경보", warn.title)
+        self.assertTrue(warn.urgent)
+
+
+class NearKorea(unittest.TestCase):
+    def feat(self, lat, lon, mag):
+        return {"id": "x", "geometry": {"coordinates": [lon, lat, 10]},
+                "properties": {"mag": mag, "time": 0, "place": "somewhere"}}
+
+    def test_nearby_marked_and_urgent(self):
+        u = Usgs({})
+        near = u.parse(self.feat(33.0, 131.0, 5.6))      # 규슈
+        self.assertIn("한반도 주변", near.title)
+        self.assertTrue(near.urgent)
+        small = u.parse(self.feat(33.0, 131.0, 4.2))
+        self.assertIn("한반도 주변", small.title)
+        self.assertFalse(small.urgent)
+        far = u.parse(self.feat(-6.0, 147.0, 5.6))       # 파푸아뉴기니
+        self.assertNotIn("한반도 주변", far.title)
+        self.assertFalse(far.urgent)
+
+
+class HealthAndSummary(unittest.TestCase):
+    def test_health_alerts_once_and_on_recovery(self):
+        d = FakeDiscord()
+        h = bot.Health(0.01)
+        h.failed("kma", RuntimeError("x"), d)
+        self.assertEqual(d.sent, [])                       # 아직 기준 시간 전
+        import time as _t
+        _t.sleep(0.02)
+        h.failed("kma", RuntimeError("x"), d)
+        h.failed("kma", RuntimeError("x"), d)
+        self.assertEqual(len(d.sent), 1)                   # 한 번만 알림
+        h.ok("kma", d)
+        h.ok("kma", d)
+        self.assertEqual(len(d.sent), 2)                   # 복구 알림 한 번
+
+    def test_summary_render(self):
+        from sources.summary import Summary
+        feats = json.loads((FX / "usgs.json").read_text())["features"]
+        text, places = Summary.render(feats, ["- M 2.0 · 18일 10:26 · 대구 군위군"])
+        self.assertIn(f"{len(feats)}건", text.splitlines()[0])
+        self.assertEqual(len(places), len(feats))
+        self.assertIn("국내 지진 (규모 2 이상)**: 1건", text)
+        self.assertIn("조회 실패", Summary.render([], None)[0])
+
+
 class Translation(unittest.TestCase):
     def test_unwrap_joins_wrapped_lines(self):
         from core import unwrap

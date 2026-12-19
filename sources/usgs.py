@@ -48,14 +48,24 @@ class Usgs:
         self.interval = int(env.get("USGS_INTERVAL", "30"))
         self.min_mag = float(env.get("MIN_MAGNITUDE", "4.0"))
         self.urgent_mag = float(env.get("URGENT_MAGNITUDE", "7.0"))
+        # 한반도 주변: 더 낮은 규모부터 올리고, 일정 규모 이상이면 멘션
+        self.near_km = float(env.get("NEAR_KM", "1000"))
+        self.near_min_mag = float(env.get("NEAR_MIN_MAGNITUDE", "3.0"))
+        self.near_urgent_mag = float(env.get("NEAR_URGENT_MAGNITUDE", "5.5"))
 
     def fetch(self) -> list[Event]:
-        start = datetime.now(timezone.utc) - timedelta(hours=24)
-        data = http_get(URL, params={
-            "format": "geojson", "minmagnitude": self.min_mag, "orderby": "time",
-            "starttime": start.strftime("%Y-%m-%dT%H:%M:%S"), "limit": 500,
-        }).json()
-        return [self.parse(f) for f in reversed(data.get("features", []))]
+        start = (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S")
+        base = {"format": "geojson", "orderby": "time", "starttime": start, "limit": 500}
+        feats = http_get(URL, params={**base, "minmagnitude": self.min_mag}).json().get("features", [])
+        if self.near_km > 0 and self.near_min_mag < self.min_mag:
+            try:  # 한반도 주변은 더 낮은 규모까지
+                feats += http_get(URL, params={
+                    **base, "minmagnitude": self.near_min_mag, "latitude": SEOUL[0],
+                    "longitude": SEOUL[1], "maxradiuskm": self.near_km}).json().get("features", [])
+            except Exception:
+                pass  # 주변 조회가 실패해도 전세계 목록은 그대로 처리
+        uniq = {f["id"]: f for f in feats}
+        return [self.parse(f) for f in sorted(uniq.values(), key=lambda f: f["properties"]["time"])]
 
     def parse(self, f: dict) -> Event:
         p = f["properties"]
@@ -65,12 +75,14 @@ class Usgs:
         alert = p.get("alert") or ""
         tsunami = "1" if p.get("tsunami") else "0"
         place = p.get("place") or "위치 미상"
+        dist = haversine_km(lat, lon, *SEOUL)
+        near = self.near_km > 0 and dist <= self.near_km
         fields = [
             ("규모", f"**M {mag:.1f}** ({p.get('magType') or '?'})", True),
             ("깊이", f"{depth:.1f} km" if depth is not None else "-", True),
             ("발생 시각", fmt_time(t), False),
             ("진앙", f"[{lat:.3f}, {lon:.3f}](https://www.google.com/maps?q={lat},{lon}&z=5)", True),
-            ("서울과의 거리", f"약 {haversine_km(lat, lon, *SEOUL):,.0f} km", True),
+            ("서울과의 거리", f"약 {dist:,.0f} km" + (" — **한반도 주변**" if near else ""), True),
         ]
         if tsunami == "1":
             fields.append(("🌊 쓰나미", "쓰나미 관련 정보가 발표된 지진입니다. tsunami.gov 를 확인하세요.", False))
@@ -84,11 +96,12 @@ class Usgs:
             p.get("status"), p.get("status") or "")
         ev = UsgsEvent(
             key=f["id"], category="earthquake",
-            title=f"🌍 M {mag:.1f} 지진 — {place}",
+            title=("📍 [한반도 주변] " if near else "🌍 ") + f"M {mag:.1f} 지진 — {place}",
             url=p.get("url"), color=mag_color(mag), fields=fields, time=t,
             footer=f"USGS · {status} · {f['id']}",
             version=f"{mag:.1f}|{alert}|{tsunami}",
-            urgent=mag >= self.urgent_mag or alert in ("orange", "red"),
+            urgent=(mag >= self.urgent_mag or alert in ("orange", "red")
+                    or (near and mag >= self.near_urgent_mag)),
         )
         ev.place = place if p.get("place") else ""
         ev.magnitude = mag

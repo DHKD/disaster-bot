@@ -140,6 +140,9 @@ def mag_color(mag: float) -> int:
     return 0xF1C40F
 
 
+_translate_paused_until = 0.0
+
+
 def unwrap(text: str) -> str:
     """고정폭으로 줄바꿈된 전문을 문단 단위로 이어 붙인다 (번역 품질용)."""
     out: list[str] = []
@@ -154,8 +157,8 @@ def unwrap(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 
-def translate_ko(text: str) -> str:
-    """영어 → 한국어 (키가 필요 없는 구글 번역 엔드포인트). 실패 시 예외."""
+def translate_ko(text: str, sl: str = "en") -> str:
+    """영어(또는 sl로 지정한 언어) → 한국어 (키가 필요 없는 구글 번역 엔드포인트). 실패 시 예외."""
     chunks, cur = [], ""
     for line in text.split("\n"):
         while len(line) > 1200:  # 아주 긴 문단은 문장 경계에서 자른다
@@ -168,12 +171,23 @@ def translate_ko(text: str) -> str:
         cur += line + "\n"
     if cur.strip():
         chunks.append(cur.rstrip("\n"))
+    global _translate_paused_until
+    if time.monotonic() < _translate_paused_until:
+        raise RuntimeError("번역 일시 중지 중 (직전 실패)")
     out = []
-    for c in chunks:
-        if not c.strip():
-            out.append(c)
-            continue
-        data = http_get("https://translate.googleapis.com/translate_a/single", params={
-            "client": "gtx", "sl": "en", "tl": "ko", "dt": "t", "q": c}).json()
-        out.append("".join(seg[0] for seg in data[0] if seg and seg[0]))
+    try:
+        for c in chunks:
+            if not c.strip():
+                out.append(c)
+                continue
+            r = http_get("https://translate.googleapis.com/translate_a/single", retries=0,
+                         allow_redirects=False, timeout=10,
+                         params={"client": "gtx", "sl": sl, "tl": "ko", "dt": "t", "q": c})
+            if r.status_code != 200:   # 차단되면 확인 페이지로 돌려보낸다
+                raise RuntimeError(f"번역 서비스 응답 {r.status_code}")
+            out.append("".join(seg[0] for seg in r.json()[0] if seg and seg[0]))
+    except Exception:
+        # 번역이 막히면 10분간 시도하지 않는다 (알림이 번역 때문에 늦어지지 않게)
+        _translate_paused_until = time.monotonic() + 600
+        raise
     return "\n".join(out)

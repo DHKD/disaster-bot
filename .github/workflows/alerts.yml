@@ -65,3 +65,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run alerts.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+      - name: 실패 알림
+        if: ${{ failure() && !inputs.test }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -sS -H "Content-Type: application/json" \
+            -d '{"content":"⚙️ 봇 상태: GitHub 실행이 실패해 감시가 멈췄습니다. Actions 탭에서 disaster-alerts → Run workflow 를 눌러 다시 시작해 주세요."}' \
+            "$DISCORD_WEBHOOK_URL"
