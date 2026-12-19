@@ -48,11 +48,14 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           BACKFILL: "1"
           STATE_FILE: state-test.json
+          DISABLED_SOURCES: ${{ vars.DISABLED_SOURCES || 'korea_sms' }}
         run: python bot.py --once
       - name: 재난 정보 감시 (약 5시간)
         if: ${{ !inputs.test }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          # 재난문자(korea_sms)는 GitHub 서버에서 국민안전24 접속이 막혀 꺼 둠. 집 컴퓨터에서는 켜짐.
+          DISABLED_SOURCES: ${{ vars.DISABLED_SOURCES || 'korea_sms' }}
         run: python bot.py --duration "${{ inputs.duration || '18000' }}"
       - name: 알림 기록 저장
         if: ${{ always() && !inputs.test }}
