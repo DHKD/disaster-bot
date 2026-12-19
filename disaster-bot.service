@@ -1,12 +1,15 @@
-# sudo cp disaster-bot.service /etc/systemd/system/ && sudo systemctl enable --now disaster-bot
+# 집 컴퓨터(Linux)에서 계속 돌리기 — docs/home-setup.md
+# 아래 경로와 User 를 실제 값으로 고친 뒤:
+#   sudo cp disaster-bot.service /etc/systemd/system/ && sudo systemctl enable --now disaster-bot
 [Unit]
 Description=Disaster alert Discord bot
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-WorkingDirectory=/opt/disaster-bot
-ExecStart=/usr/bin/python3 /opt/disaster-bot/bot.py
+User=CHANGE_ME
+WorkingDirectory=/home/CHANGE_ME/disaster-bot
+ExecStart=/home/CHANGE_ME/disaster-bot/.venv/bin/python bot.py
 Restart=always
 RestartSec=10
 

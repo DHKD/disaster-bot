@@ -3,3 +3,6 @@ state.json
 *.tmp
 __pycache__/
 tests/*.json
+bot.log
+state-test.json
+.venv/

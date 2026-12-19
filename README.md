@@ -34,16 +34,17 @@ python3 bot.py
 - 디스코드에 보내지 않고 화면으로만 확인: `DRY_RUN=1 BACKFILL=2 python3 bot.py --once`
 - 첫 실행 때는 과거 정보를 쏟아내지 않도록 기존 항목을 건너뛰고, 그 뒤 새로 나온 것만 올립니다
   (`BACKFILL=N`으로 최근 N건 게시 가능). 이미 올린 항목은 `state.json`에 기록됩니다.
-- 24시간 돌리려면 항상 켜져 있는 서버가 필요합니다. `disaster-bot.service`(systemd) 예시 참고.
-- 재난문자·기상청은 국내 사이트라 **국내 서버**에서 돌리는 것이 안정적입니다.
+- 24시간 돌리는 방법(집 컴퓨터, Windows·Linux)은 [docs/home-setup.md](docs/home-setup.md)를 보세요.
+- 재난문자·기상청은 국내 사이트라 **국내**에서 돌려야 안정적입니다.
 
 설정 항목은 `.env.example`에 설명되어 있습니다 (채널 분리, 멘션, 지역 필터 등).
 
-## GitHub Actions로 돌리기
+## GitHub Actions로 돌리기 (기본 꺼짐)
 
-`.github/workflows/alerts.yml`은 한 번 시작하면 약 5시간 동안 계속 감시하고, 끝날 때 스스로
-다음 실행을 시작합니다. 저장소 Secrets에 `DISCORD_WEBHOOK_URL`을 등록한 뒤 Actions 탭에서
-**Run workflow**를 한 번 누르면 됩니다. 실행이 실패해 고리가 끊기면 다시 한 번 눌러 주세요.
+봇은 집 컴퓨터에서 돌리는 것이 기본이고, `.github/workflows/alerts.yml`은 스스로 시작하지 않습니다.
+집 컴퓨터를 오래 꺼 둘 때만 저장소 변수 `RUN_ON_GITHUB=1`을 만들고 Actions 탭에서 **Run workflow**를
+누르면, 약 5시간씩 감시하고 끝날 때마다 스스로 다음 실행을 시작합니다 (Secrets에 `DISCORD_WEBHOOK_URL`
+필요, 재난문자는 GitHub 서버에서 접속이 막혀 꺼짐). 집 봇과 동시에 돌리면 알림이 두 번 올라옵니다.
 
 ## AI 사후 분석 (준비 중)
 
