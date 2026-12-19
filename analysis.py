@@ -474,7 +474,8 @@ def tool_space_weather() -> str:
     try:
         rows = fetch_allowed(f"{SWPC}/noaa-planetary-k-index.json").json()[-8:]
         out.append("[최근 Kp 지수 (3시간 간격, 5 이상이면 지자기 폭풍)]\n" + "\n".join(
-            " · ".join(str(x) for x in (r.values() if isinstance(r, dict) else r)) for r in rows))
+            f"{r.get('time_tag')} UTC: Kp {r.get('Kp')}" if isinstance(r, dict)
+            else " · ".join(str(x) for x in r) for r in rows))
     except Exception as e:
         out.append(f"[Kp 지수] 받지 못함: {str(e)[:100]}")
     try:

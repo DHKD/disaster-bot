@@ -12,6 +12,7 @@ import bot  # noqa: E402
 from core import Event  # noqa: E402
 from sources.feeds import Gdacs, parse_feed  # noqa: E402
 from sources.korea import KmaEarthquake, KoreaSms  # noqa: E402
+from sources.space import SpaceWeather  # noqa: E402
 from sources.tsunami import Tsunami  # noqa: E402
 from sources.usgs import Usgs  # noqa: E402
 from sources.volcano_usgs import UsgsVolcano  # noqa: E402
@@ -62,6 +63,30 @@ class Sources(unittest.TestCase):
         rows = json.loads((FX / "hans.json").read_text())
         evs = [UsgsVolcano({}).parse(r) for r in rows]
         self.assertTrue(all(e.key.startswith("DOI-USGS") and e.data_url for e in evs))
+
+    def test_space_weather(self):
+        rows = json.loads((FX / "swpc_alerts.json").read_text())
+        self.assertEqual([e for e in map(SpaceWeather({}).parse, rows) if e], [])   # 기본 G3 미만은 올리지 않음
+        evs = {e.key.split("-")[0] + ("C" if "해제" in e.title else ""): e
+               for e in map(SpaceWeather({"SPACE_MIN_SCALE": "1"}).parse, rows) if e}
+        # 등급 없는 전문(K 지수 4, 전자 플럭스)은 빠지고 G1 예고·해제·경보·발생만 남는다
+        self.assertEqual(set(evs), {"WATA20", "WATA20C", "WARK05", "ALTK05"})
+        self.assertEqual(evs["WATA20"].title, "☀️ [우주기상 예고] 지자기 폭풍 G1 (약함)")
+        self.assertIn("[우주기상 발생]", evs["ALTK05"].title)
+        self.assertIn("[우주기상 경보]", evs["WARK05"].title)
+        self.assertEqual(evs["WATA20"].time.tzinfo is not None, True)
+        self.assertLessEqual(len(json.dumps(evs["WATA20"].to_embed())), 6000)
+        # 아래 전문은 NOAA 형식에 맞춰 손으로 쓴 것 (조용한 시기라 실제 X급 전문을 받지 못함)
+        flare = {"issue_datetime": "2026-01-01 00:10:00.000", "message":
+                 "Space Weather Message Code: SUMX01\r\nSerial Number: 99\r\nIssue Time: 2026 Jan 01 0010 UTC"
+                 "\r\n\r\nSUMMARY: X-ray Event exceeded X1\nMaximum Time: 2026 Jan 01 0001 UTC\n"
+                 "X-ray Class: X1.2\nNOAA Scale: R3 - Strong\n"}
+        x = SpaceWeather({}).parse(flare)
+        self.assertEqual((x.title, x.analysis_hint, x.urgent),
+                         ("☀️ [우주기상 요약] 전파 두절 R3 (강함)", False, False))
+        flare["message"] = flare["message"].replace("R3 - Strong", "R5 - Extreme")
+        x = SpaceWeather({}).parse(flare)
+        self.assertEqual((x.analysis_hint, x.urgent), (True, True))
 
     def test_kma(self):
         evs = KmaEarthquake({}).parse((FX / "kma.html").read_text("utf-8"))

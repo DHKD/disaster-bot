@@ -34,13 +34,15 @@ from discord_out import Discord  # noqa: E402
 from sources.feeds import Gdacs, Volcano  # noqa: E402
 from sources.jma import Jma  # noqa: E402
 from sources.korea import KmaEarthquake, KoreaSms  # noqa: E402
+from sources.space import SpaceWeather  # noqa: E402
 from sources.summary import Summary  # noqa: E402
 from sources.tsunami import Tsunami  # noqa: E402
 from sources.volcano_usgs import UsgsVolcano  # noqa: E402
 from sources.usgs import Usgs  # noqa: E402
 
 log = logging.getLogger("bot")
-ALL_SOURCES = [Usgs, Jma, Tsunami, UsgsVolcano, Volcano, Gdacs, KmaEarthquake, KoreaSms, Summary]
+ALL_SOURCES = [Usgs, Jma, Tsunami, UsgsVolcano, Volcano, Gdacs, SpaceWeather, KmaEarthquake, KoreaSms,
+               Summary]
 MAX_KEYS = 5000        # 소스별로 기억할 ID 수
 MAX_PER_CYCLE = 15     # 한 번에 몰아서 올리는 것 방지
 
