@@ -57,6 +57,7 @@ class Event:
     urgent: bool = False          # True면 멘션(ALERT_MENTION) 포함
     image: str | None = None
     magnitude: float | None = None  # 지진 규모 (AI 분석 대상 판단용)
+    analysis_hint: bool = False   # 화산 감시·경보, 우주기상 경보 등 소스가 "분석할 만함"으로 표시
     en_title: str = ""            # 영어 제목 (번역 대상). 비어 있으면 번역하지 않음
     en_body: str = ""             # 영어 본문 (번역 대상). 비어 있으면 description 사용
     ko_title: str = ""            # 번역 결과

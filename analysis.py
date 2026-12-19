@@ -62,8 +62,8 @@ class Analyzer:
     def __init__(self, env):
         name = env.get("ANALYSIS_BACKEND", "off").lower()
         self.backend: Backend | None = BACKENDS[name](env) if name in BACKENDS else None
-        self.min_mag = float(env.get("ANALYSIS_MIN_MAGNITUDE", "6.0"))        # 해외 지진
-        self.kr_min_mag = float(env.get("ANALYSIS_KR_MIN_MAGNITUDE", "3.5"))  # 국내 지진
+        self.min_mag = float(env.get("ANALYSIS_MIN_MAGNITUDE", "5.0"))        # 해외 지진
+        self.kr_min_mag = float(env.get("ANALYSIS_KR_MIN_MAGNITUDE", "3.0"))  # 국내 지진
         self.delay = float(env.get("ANALYSIS_DELAY_MINUTES", "45")) * 60      # 자료가 쌓일 시간
         self.queue: list[Pending] = []
 
@@ -72,13 +72,16 @@ class Analyzer:
         return self.backend is not None
 
     def wants(self, ev: Event) -> bool:
-        """분석 대상인가: 큰 해외 지진, 일정 규모 이상 국내 지진, 쓰나미 경보·주의보."""
+        """분석 대상인가: 해외 지진 M5+, 국내 지진 M3+, 쓰나미 경보·주의보·감시,
+        화산 감시·경보, 우주기상(태양 활동) 경보."""
         if ev.category == "earthquake":
             return ev.magnitude is not None and ev.magnitude >= self.min_mag
         if ev.category == "korea":
             return ev.magnitude is not None and ev.magnitude >= self.kr_min_mag
         if ev.category == "tsunami":
             return ev.urgent
+        if ev.category in ("volcano", "global", "space"):   # space: 우주기상 소스(예정)
+            return ev.analysis_hint
         return False
 
     def consider(self, ev: Event) -> None:
@@ -99,6 +102,44 @@ class Analyzer:
                 log.warning("분석 실패: %s (%s)", p.event.title, e)
                 continue
             discord.send(make_post(p.event, text))
+
+
+# ── AI가 스스로 자료를 받아 오는 도구 (구상) ─────────────────────
+# 모델에게 아래 도구 목록을 주면, 모델이 필요한 것을 골라 호출하고 봇이 대신 실행해 결과를
+# 돌려준다. 접속은 ALLOWED_HOSTS 의 공공 자료 사이트로만 제한한다. TODO: 집에서 구현.
+ALLOWED_HOSTS = {
+    "earthquake.usgs.gov",        # 지진 상세·과거 지진 검색
+    "www.tsunami.gov",            # 쓰나미 전문
+    "volcanoes.usgs.gov",         # 화산 통보
+    "volcano.si.edu",             # 전세계 화산 주간 보고
+    "www.gdacs.org",              # 전세계 재난 영향 추정
+    "services.swpc.noaa.gov",     # 우주기상 (태양 플레어, CME, 지자기 폭풍)
+    "www.weather.go.kr",          # 기상청
+}
+TOOLS = [
+    {"name": "usgs_event_detail",
+     "description": "USGS 지진 ID로 상세 자료(진원 기구, 진도 분포, 피해 추정, 여진 예측)를 받는다.",
+     "parameters": {"event_id": "USGS 지진 ID"}},
+    {"name": "usgs_search_earthquakes",
+     "description": "지역·기간·규모 조건으로 과거 지진을 검색한다 (같은 지역의 과거 사례, 여진 현황).",
+     "parameters": {"latitude": "위도", "longitude": "경도", "radius_km": "반경",
+                    "start": "시작일", "end": "종료일", "min_magnitude": "최소 규모"}},
+    {"name": "tsunami_bulletins",
+     "description": "NOAA 쓰나미 경보센터의 현재 전문을 받는다.", "parameters": {}},
+    {"name": "volcano_notices",
+     "description": "USGS 화산 통보와 현재 경보 수준이 높은 화산 목록을 받는다.", "parameters": {}},
+    {"name": "space_weather",
+     "description": "NOAA 우주기상예보센터의 경보, 태양 플레어·CME, 지자기 폭풍(Kp) 현황을 받는다.",
+     "parameters": {}},
+    {"name": "fetch_url",
+     "description": "ALLOWED_HOSTS 에 있는 사이트의 주소를 직접 읽는다 (위 도구로 안 되는 자료용).",
+     "parameters": {"url": "읽을 주소"}},
+]
+
+
+def run_tool(name: str, arguments: dict) -> str:
+    """모델이 요청한 도구를 실행해 결과 글을 돌려준다."""
+    raise NotImplementedError(f"도구 {name} 은 아직 만들지 않았습니다 (docs/ai-analysis.md)")
 
 
 # ── AI에게 줄 자료와 결과 글 ──────────────────────────────────────

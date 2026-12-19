@@ -157,4 +157,5 @@ class Gdacs(FeedSource):
             fields=fields, time=_parse_date(it.get("fromdate")) or it["_time"],
             footer="GDACS (Global Disaster Alert and Coordination System)",
             version=level, urgent=rank >= 3, en_title=it.get("title", ""),
+            analysis_hint=typ == "VO" and rank >= 2,
         )

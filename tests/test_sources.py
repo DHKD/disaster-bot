@@ -128,13 +128,17 @@ class Analysis(unittest.TestCase):
         import analysis
         a = analysis.Analyzer({"ANALYSIS_BACKEND": "ollama", "ANALYSIS_DELAY_MINUTES": "0"})
         ev = lambda **k: Event(key="k", title="t", **k)
-        self.assertTrue(a.wants(ev(category="earthquake", magnitude=6.0)))
-        self.assertFalse(a.wants(ev(category="earthquake", magnitude=5.9)))
-        self.assertTrue(a.wants(ev(category="korea", magnitude=3.5)))
+        self.assertTrue(a.wants(ev(category="earthquake", magnitude=5.0)))
+        self.assertFalse(a.wants(ev(category="earthquake", magnitude=4.9)))
+        self.assertTrue(a.wants(ev(category="korea", magnitude=3.0)))
+        self.assertFalse(a.wants(ev(category="korea", magnitude=2.9)))
         self.assertFalse(a.wants(ev(category="korea")))               # 재난문자
         self.assertTrue(a.wants(ev(category="tsunami", urgent=True)))
         self.assertFalse(a.wants(ev(category="tsunami")))
-        self.assertFalse(a.wants(ev(category="volcano", urgent=True)))
+        self.assertFalse(a.wants(ev(category="volcano")))             # 정기 보고
+        self.assertTrue(a.wants(ev(category="volcano", analysis_hint=True)))   # 감시·경보
+        self.assertTrue(a.wants(ev(category="space", analysis_hint=True)))     # 우주기상
+        self.assertEqual({t["name"] for t in analysis.TOOLS} >= {"usgs_event_detail", "space_weather"}, True)
         d = FakeDiscord()
         big = Event(key="q1", category="earthquake", title="M 7.1", magnitude=7.1,
                     fields=[("깊이", "10 km", True)], description="body")

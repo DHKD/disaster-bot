@@ -28,6 +28,7 @@ class HansEvent(Event):
             self.fields.append(("항공 색상 코드", COLOR_KO.get(code, code), True))
             self.color = COLORS.get(code, self.color)
         self.urgent = level == "WARNING" or code == "RED"
+        self.analysis_hint = level in ("WATCH", "WARNING") or code in ("ORANGE", "RED")
 
 
 class UsgsVolcano:
