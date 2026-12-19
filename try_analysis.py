@@ -3,11 +3,13 @@
 
   python try_analysis.py              지난 24시간에서 가장 큰 지진을 분석
   python try_analysis.py us7000abcd   USGS 지진 ID를 지정해 분석 (같은 지진으로 모델 비교)
+  python try_analysis.py --no-tools   모델이 자료를 더 받아 오지 않고, 봇이 가진 자료만으로 분석
 
 .env 의 OLLAMA_MODEL 등을 그대로 쓴다. ANALYSIS_BACKEND 가 off 여도 ollama 로 시험한다.
 """
 from __future__ import annotations
 
+import logging
 import os
 import sys
 import time
@@ -31,6 +33,9 @@ def pick_event(event_id: str | None):
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
     env = dict(os.environ)
+    if "--no-tools" in sys.argv:
+        env["ANALYSIS_TOOLS"] = "0"
+    logging.basicConfig(level="INFO", format="%(message)s")     # 도구 호출을 화면에 보여 준다
     if env.get("ANALYSIS_BACKEND", "off").lower() not in analysis.BACKENDS:
         env["ANALYSIS_BACKEND"] = "ollama"
     backend = analysis.Analyzer(env).backend

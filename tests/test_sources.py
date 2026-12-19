@@ -259,11 +259,96 @@ class Analysis(unittest.TestCase):
             analysis.OllamaBackend({"OLLAMA_URL": "http://127.0.0.1:9", "OLLAMA_MODEL": "m"}
                                    ).analyze("지시문", "자료")
 
+    def test_ollama_tool_loop(self):
+        import analysis
+        calls = []
+        orig = analysis.run_tool
+        analysis.run_tool = lambda name, args: (calls.append((name, args)),
+                                                "자료 본문\n출처: https://earthquake.usgs.gov/x")[1]
+        tool_call = {"message": {"role": "assistant", "content": "", "tool_calls": [
+            {"function": {"name": "usgs_event_detail", "arguments": {"event_id": "us1"}}}]}}
+        try:
+            with FakeOllama([dict(tool_call), {"message": {"content": "위험도: 경계"}}]) as srv:
+                b = analysis.OllamaBackend({"OLLAMA_URL": srv.url, "OLLAMA_MODEL": "m"})
+                text = b.analyze("지시문", "자료")
+                self.assertEqual(calls, [("usgs_event_detail", {"event_id": "us1"})])
+                self.assertTrue(text.startswith("위험도: 경계"))
+                self.assertIn("(https://earthquake.usgs.gov/x)", text)   # 빠뜨린 출처는 봇이 붙임
+                first, second = srv.requests
+                self.assertEqual(len(first["tools"]), len(analysis.TOOLS))
+                self.assertEqual(first["tools"][0]["function"]["parameters"]["required"], ["event_id"])
+                self.assertEqual(second["messages"][-1]["role"], "tool")
+                self.assertIn("자료 본문", second["messages"][-1]["content"])
+            # 호출 횟수 상한: 상한에 닿으면 다음 요청은 도구 없이 보내 보고를 쓰게 한다
+            with FakeOllama([dict(tool_call), {"message": {"content": "보고"}}]) as srv:
+                b = analysis.OllamaBackend({"OLLAMA_URL": srv.url, "OLLAMA_MODEL": "m",
+                                            "ANALYSIS_MAX_TOOL_CALLS": "1"})
+                del calls[:]
+                self.assertTrue(b.analyze("지시문", "자료").startswith("보고"))
+                self.assertEqual(len(calls), 1)
+                self.assertNotIn("tools", srv.requests[1])
+            # 도구를 지원하지 않는 모델: 가진 자료만으로 분석
+            with FakeOllama([{"status": 400, "error": "m does not support tools"},
+                             {"message": {"content": "보고"}}]) as srv:
+                b = analysis.OllamaBackend({"OLLAMA_URL": srv.url, "OLLAMA_MODEL": "m"})
+                self.assertEqual(b.analyze("지시문", "자료"), "보고")
+                self.assertNotIn("tools", srv.requests[1])
+        finally:
+            analysis.run_tool = orig
+        self.assertIn("실행 실패", analysis.call_tool("usgs_event_detail", {}))      # 값 누락
+        self.assertIn("없는 도구", analysis.call_tool("rm", {}))
+
+    def test_tools_only_reach_allowed_hosts(self):
+        import analysis
+        for url in ("https://example.com/", "http://earthquake.usgs.gov/", "ftp://www.tsunami.gov/x",
+                    "https://earthquake.usgs.gov@evil.example/", "https://earthquake.usgs.gov:8443/",
+                    "https://earthquake.usgs.gov.evil.example/", "file:///etc/passwd"):
+            with self.assertRaisesRegex(ValueError, "허용되지 않은"):
+                analysis.fetch_allowed(url)
+        orig = analysis.http_get        # 허용된 사이트가 다른 곳으로 넘기는 경우도 막는다
+        analysis.http_get = lambda url, **kw: FakeResponse(302, headers={"Location": "https://evil.example/"})
+        try:
+            with self.assertRaisesRegex(ValueError, "evil.example"):
+                analysis.fetch_allowed("https://earthquake.usgs.gov/x")
+        finally:
+            analysis.http_get = orig
+
+    def test_usgs_event_detail_tool(self):
+        import analysis
+        detail = json.loads((FX / "usgs_detail.json").read_text("utf-8"))
+        orig = analysis.http_get
+        analysis.http_get = lambda url, **kw: (
+            FakeResponse(200, {"impact1": "Yellow alert for economic losses."}) if "comments" in url
+            else FakeResponse(404) if "/product/" in url else FakeResponse(200, detail))
+        try:
+            text = analysis.run_tool("usgs_event_detail", {"event_id": "us7000u727", "extra": 1})
+        finally:
+            analysis.http_get = orig
+        for part in ("M 7.1", "단층면 1: 주향 248.37°", "Tectonic Summary", "Yellow alert",
+                     "액상화 yellow", "WEAK53.txt"):
+            self.assertIn(part, text)
+        self.assertEqual(analysis.SOURCE_RE.findall(text),
+                         ["https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727"])
+        long = "가" * 9000 + "\n출처: https://www.tsunami.gov/a"
+        clipped = analysis._clip(long)
+        self.assertLessEqual(len(clipped), analysis.MAX_TOOL_TEXT)
+        self.assertTrue(clipped.endswith("출처: https://www.tsunami.gov/a"))
+
     def test_sources_set_magnitude(self):
         q = Usgs({}).parse(json.loads((FX / "usgs.json").read_text())["features"][0])
         self.assertIsInstance(q.magnitude, float)
         k = KmaEarthquake({}).parse((FX / "kma.html").read_text("utf-8"))[-1]
         self.assertEqual(k.magnitude, 2.0)
+
+
+class FakeResponse:
+    def __init__(self, status=200, data=None, headers=None):
+        self.status_code, self.data, self.headers = status, data, headers or {}
+
+    def json(self):
+        if self.status_code >= 400:
+            raise ValueError("no body")
+        return self.data
 
 
 class FakeOllama:
