@@ -1,0 +1,32 @@
+[
+ {
+  "product_id": "A20F",
+  "issue_datetime": "2026-12-18 14:57:31.720",
+  "message": "Space Weather Message Code: WATA20\r\nSerial Number: 1145\r\nIssue Time: 2026 Dec 18 1457 UTC\r\n\r\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 19:  None (Below G1)   Dec 20:  G1 (Minor)   Dec 21:  G1 (Minor)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: Added G1 watch for 21 Dec.\n\r\n\r\nNOAA Space Weather Scale descriptions can be found at\r\nwww.swpc.noaa.gov/noaa-scales-explanation\r\n\r\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\r\nInduced Currents - Weak power grid fluctuations can occur.\r\nSpacecraft - Minor impact on satellite operations possible.\r\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ {
+  "product_id": "A20F",
+  "issue_datetime": "2026-12-18 14:57:25.647",
+  "message": "Space Weather Message Code: WATA20\r\nSerial Number: 1144\r\nIssue Time: 2026 Dec 18 1457 UTC\r\n\r\nCANCEL WATCH: Geomagnetic Storm Category G1 Predicted \nCancel Serial Number: 1143\nOriginal Issue Time: 2026 Dec 17 0837 UTC\nCancelled Level Predicted:\nDec 18  : None (Below G1)  Dec 19  : None (Below G1)  Dec 20  : None (Below G1)  \nThis watch is superseded by a subsequent Watch to add G1 Watch for 21 Dec. \r\n\r\nNOAA Space Weather Scale descriptions can be found at\r\nwww.swpc.noaa.gov/noaa-scales-explanation\r\n\r\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\r\nInduced Currents - Weak power grid fluctuations can occur.\r\nSpacecraft - Minor impact on satellite operations possible.\r\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ {
+  "product_id": "K04A",
+  "issue_datetime": "2026-12-15 12:00:09.857",
+  "message": "Space Weather Message Code: ALTK04\r\nSerial Number: 2701\r\nIssue Time: 2026 Dec 15 1200 UTC\r\n\r\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 15 1200 UTC\nSynoptic Period: 1200-1500\nActive Warning: YES\nComment: \r\n\r\nNOAA Space Weather Scale descriptions can be found at\r\nwww.swpc.noaa.gov/noaa-scales-explanation\r\n\r\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\r\nInduced Currents - Weak power grid fluctuations can occur.\r\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ {
+  "product_id": "EF3A",
+  "issue_datetime": "2026-12-13 17:33:05.287",
+  "message": "Space Weather Message Code: ALTEF3\r\nSerial Number: 3790\r\nIssue Time: 2026 Dec 13 1733 UTC\r\n\r\nALERT: Electron 2MeV Integral Flux exceeded 1,000pfu \nThreshold Reached: 2026 Dec 13 1655 UTC\nStation: GOES-19\nComment: "
+ },
+ {
+  "product_id": "K05A",
+  "issue_datetime": "2026-11-28 21:03:58.637",
+  "message": "Space Weather Message Code: ALTK05\r\nSerial Number: 2064\r\nIssue Time: 2026 Nov 28 2103 UTC\r\n\r\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Nov 28 2059 UTC\nSynoptic Period: 1800-2100\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \r\n\r\nNOAA Scale: G1 - Minor\r\n\r\nNOAA Space Weather Scale descriptions can be found at\r\nwww.swpc.noaa.gov/noaa-scales-explanation\r\n\r\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\r\nInduced Currents - Weak power grid fluctuations can occur.\r\nSpacecraft - Minor impact on satellite operations possible.\r\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ {
+  "product_id": "K05W",
+  "issue_datetime": "2026-11-28 19:25:01.183",
+  "message": "Space Weather Message Code: WARK05\r\nSerial Number: 2277\r\nIssue Time: 2026 Nov 28 1925 UTC\r\n\r\nWARNING: Geomagnetic K-index of 5 expected \nValid From: 2026 Nov 28 1922 UTC\nValid To: 2026 Nov 29 0600 UTC\nWarning Conditions: Onset\nNoaa Scale: G1 - Minor\nComment: \r\n\r\nNOAA Scale: G1 - Minor\r\n\r\nNOAA Space Weather Scale descriptions can be found at\r\nwww.swpc.noaa.gov/noaa-scales-explanation\r\n\r\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\r\nInduced Currents - Weak power grid fluctuations can occur.\r\nSpacecraft - Minor impact on satellite operations possible.\r\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ }
+]

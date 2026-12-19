@@ -1,0 +1,211 @@
+{
+ "type": "Feature",
+ "properties": {
+  "mag": 7.1,
+  "place": "East of Hokkaido, Japan",
+  "time": 1797598485853,
+  "updated": 1797648595406,
+  "tz": null,
+  "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727",
+  "felt": 40,
+  "cdi": 6.7,
+  "mmi": 6.601,
+  "alert": "yellow",
+  "status": "reviewed",
+  "tsunami": 1,
+  "sig": 802,
+  "net": "us",
+  "code": "7000u727",
+  "ids": ",attq8rv9,us7000u727,usauto7000u727,",
+  "sources": ",at,us,usauto,",
+  "types": ",dyfi,earthquake-name,finite-fault,general-text,ground-failure,impact-link,internal-moment-tensor,losspager,moment-tensor,origin,phase-data,shakemap,",
+  "nst": 132,
+  "dmin": 3.618,
+  "rms": 0.91,
+  "gap": 36,
+  "magType": "mww",
+  "type": "earthquake",
+  "title": "M 7.1 - East of Hokkaido, Japan",
+  "products": {
+   "moment-tensor": [
+    {
+     "properties": {
+      "beachball-source": "us",
+      "depth": "70.4",
+      "derived-depth": "80.5",
+      "derived-eventtime": "2026-12-18T12:54:49.700Z",
+      "derived-latitude": "43.6535",
+      "derived-longitude": "147.9955",
+      "derived-magnitude": "7.1",
+      "derived-magnitude-type": "Mww",
+      "evaluation-status": "confirmed",
+      "eventParametersPublicID": "quakeml:us.anss.org/eventparameters/7000u727/1797599532",
+      "eventsource": "us",
+      "eventsourcecode": "7000u727",
+      "eventtime": "2026-12-18T12:54:44.600Z",
+      "latitude": "43.9535",
+      "longitude": "147.5788",
+      "n-axis-azimuth": "252",
+      "n-axis-length": "-1.33642E+18",
+      "n-axis-plunge": "35",
+      "nodal-plane-1-dip": "85.45",
+      "nodal-plane-1-rake": "-125.62",
+      "nodal-plane-1-strike": "248.37",
+      "nodal-plane-2-dip": "35.87",
+      "nodal-plane-2-rake": "-7.78",
+      "nodal-plane-2-strike": "152.05",
+      "p-axis-azimuth": "126",
+      "p-axis-length": "-5.63974E+19",
+      "p-axis-plunge": "39",
+      "pdl-client-version": "Version 3.6.0 2026-08-20",
+      "percent-double-couple": "0.9537",
+      "quakeml-publicid": "quakeml:us.anss.org/focalmechanism/7000u727/mww",
+      "review-status": "reviewed",
+      "scalar-moment": "5.71E+19",
+      "sourcetime-decaytime": "11",
+      "sourcetime-duration": "23",
+      "sourcetime-risetime": "12",
+      "sourcetime-type": "triangle",
+      "t-axis-azimuth": "7",
+      "t-axis-length": "5.77339E+19",
+      "t-axis-plunge": "31",
+      "tensor-mpp": "-2.2236E+19",
+      "tensor-mrp": "1.8436E+19",
+      "tensor-mrr": "-7.343E+18",
+      "tensor-mrt": "4.1907E+19",
+      "tensor-mtp": "-2.1215E+19",
+      "tensor-mtt": "2.958E+19"
+     },
+     "contents": {}
+    }
+   ],
+   "general-text": [
+    {
+     "properties": {
+      "eventsource": "us",
+      "eventsourcecode": "7000u727",
+      "pdl-client-version": "Version 3.6.0 2026-08-20",
+      "review-status": "Reviewed"
+     },
+     "contents": {
+      "": {
+       "contentType": "1",
+       "lastModified": 1797616339000,
+       "length": 2654,
+       "bytes": "<h2>Key Points (updated Dec 18, 17:52 UTC)</h2>\n<ul>\n  <li>A magnitude 7.1 earthquake occurred east of Hokkaido, Japan, in the Kuril Islands.</li>\n  <li>The USGS <a href=\"https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727/pager\">assesses</a> that some damage is possible but fatalities are unlikely, and that the impact should be relatively localized. Approximately 9,000 people experienced Strong (MMI VI) shaking.</li>\n  <li>Aftershocks, some potentially with strong shaking, may follow this earthquake.</li>\n  <li>For information on tsunami alerts, please visit <a href=\"https://www.tsunami.gov\">www.tsunami.gov</a>.</li>\n  <li>If you experienced this earthquake, please tell us about it with the <a href=\"https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727/tellus\">Did You Feel It?</a> survey.</li>\n</ul>\n\n<h2>Tectonic Summary</h2>\n<p>\nThe December 18, 2026, M 7.1 earthquake near East of Hokkaido, Japan, occurred as the result of oblique faulting at intermediate depths within the subducted Pacific slab. Focal mechanism solutions for the event indicate rupture occurred on either a near-vertical oblique normal and right-lateral fault striking towards the west-southwest, or on a moderately dipping left-lateral strike-slip fault striking towards the south-southeast. At the location of this earthquake, the Pacific plate is moving towards the west-northwest with respect to the North America plate (Okhotsk microplate) at approximately 9 cm/yr. The Pacific plate begins its subduction beneath the North America plate at the Kuril-Kamchatka Trench, about 110 km southeast of this earthquake. \n</p><p>\nEarthquakes like this event, with focal depths between 70 and 300 km, are commonly termed \"intermediate-depth\" earthquakes. Intermediate-depth earthquakes represent deformation within subducted slabs rather than at the shallow plate interface between subducting and overriding tectonic plates.\n</p><p>\nWhile commonly plotted as points on maps, earthquakes of this size are more appropriately described as slip over a larger fault area. Faulting events of the size of this earthquake are typically about 45 km by 20 km in size (length x width).\n</p><p>\nSince 1900, 35 previous earthquakes of magnitude 7 or larger have occurred within 250 km of the December 18 earthquake. The largest of these was an M 8.5 earthquake on October 13, 1963, about 180 km east-northeast of the December 18 event. An M 8.3 earthquake on October 4, 1994, about 35 km southwest of this event, resulted in at least 10 fatalities and many injuries. Other past M 8 and larger earthquakes in this region include an M 8.3 in 1958 and an M 8.2 in 1969.\n<p>\n",
+       "sha256": "1vVVcXyWHl3bCO9wkACSyMS6veFSRyuDwugWvI007VM="
+      }
+     }
+    }
+   ],
+   "losspager": [
+    {
+     "properties": {
+      "alertlevel": "yellow",
+      "depth": "79.7",
+      "eventsource": "us",
+      "eventsourcecode": "7000u727",
+      "eventtime": "2026-12-18T19:54:45.000Z",
+      "latitude": "44.0264",
+      "longitude": "147.6085",
+      "magnitude": "7.1",
+      "maxmmi": "6",
+      "pdl-client-version": "Version 3.5.4 2026-01-22",
+      "release": "false",
+      "review-status": "automatic"
+     },
+     "contents": {
+      "json/comments.json": {
+       "url": "https://earthquake.usgs.gov/product/losspager/us7000u727/us/1797643822645/json/comments.json"
+      },
+      "json/exposures.json": {
+       "url": "https://earthquake.usgs.gov/product/losspager/us7000u727/us/1797643822645/json/exposures.json"
+      }
+     }
+    }
+   ],
+   "ground-failure": [
+    {
+     "properties": {
+      "depth": "79.7",
+      "eventsource": "us",
+      "eventsourcecode": "7000u727",
+      "eventtime": "2026-12-18T12:54:45.000Z",
+      "landslide-alert": "green",
+      "landslide-hazard-1std": "0.035225397718480427, 1.3013021723215892",
+      "landslide-hazard-2std": "0.0010141703571910684, 3.1945587450604376",
+      "landslide-hazard-alert-color": "green",
+      "landslide-hazard-alert-parameter": "Aggregate Hazard",
+      "landslide-hazard-alert-value": "0.65",
+      "landslide-hazard-std": "0.864",
+      "landslide-maximum-latitude": "46.234375",
+      "landslide-maximum-longitude": "151.12395833332744",
+      "landslide-minimum-latitude": "41.79895833333737",
+      "landslide-minimum-longitude": "144.63229166666667",
+      "landslide-overlay": "jessee_2018.png",
+      "landslide-population-1std": "0.13007184982164388, 0.7568160004181114",
+      "landslide-population-2std": "0.03358389718615429, 1.3661766095654604",
+      "landslide-population-alert-color": "green",
+      "landslide-population-alert-parameter": "Population exposure",
+      "landslide-population-alert-value": "0",
+      "landslide-population-std": "0.3482",
+      "latitude": "44.0264",
+      "liquefaction-alert": "yellow",
+      "liquefaction-hazard-1std": "12.897506138595245, 16.51218787556155",
+      "liquefaction-hazard-2std": "11.294243532361854, 18.52448775195165",
+      "liquefaction-hazard-alert-color": "yellow",
+      "liquefaction-hazard-alert-parameter": "Aggregate Hazard",
+      "liquefaction-hazard-alert-value": "15.0",
+      "liquefaction-hazard-std": "1.81",
+      "liquefaction-maximum-latitude": "46.233333333333334",
+      "liquefaction-maximum-longitude": "151.1249999999941",
+      "liquefaction-minimum-latitude": "41.79583333332981",
+      "liquefaction-minimum-longitude": "144.62916666666666",
+      "liquefaction-overlay": "zhu_2017_general.png",
+      "liquefaction-population-1std": "98.29760460732506, 151.65425633153575",
+      "liquefaction-population-2std": "76.92558383327206, 183.7572855148045",
+      "liquefaction-population-alert-color": "green",
+      "liquefaction-population-alert-parameter": "Population exposure",
+      "liquefaction-population-alert-value": "120",
+      "liquefaction-population-std": "26.82",
+      "longitude": "147.6085",
+      "magnitude": "7.1",
+      "maximum-latitude": "45.264583333333334",
+      "maximum-longitude": "148.09791666666666",
+      "minimum-latitude": "43.40625",
+      "minimum-longitude": "145.83124999999998",
+      "pdl-client-version": "Version 3.5.4 2026-01-22",
+      "rupture-warning": "True",
+      "shakemap-version": "3",
+      "version": "3"
+     },
+     "contents": {}
+    }
+   ],
+   "impact-link": [
+    {
+     "properties": {
+      "addon-code": "tsunamilinks01",
+      "addon-type": "LinkURL",
+      "eventsource": "at",
+      "eventsourcecode": "tq8rv9",
+      "pdl-client-version": "Version 3.5.1 2025-07-30",
+      "status": "UPDATE",
+      "text": "1-Tsunami Information Statement from the NTWC",
+      "url": "https://www.tsunami.gov/events/PAAQ/2026/12/18/tq8rv9/1/WEAK53/WEAK53.txt"
+     },
+     "contents": []
+    }
+   ]
+  }
+ },
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   147.6085,
+   44.0264,
+   79.744
+  ]
+ },
+ "id": "us7000u727"
+}
