@@ -110,6 +110,10 @@ def main() -> None:
     backfill = int(env.get("BACKFILL", "0"))
     translate = env.get("TRANSLATE", "1") != "0"
     once = "--once" in sys.argv
+    # --duration N: N초 동안만 돌고 정상 종료 (GitHub Actions에서 이어 달리기용)
+    deadline = None
+    if "--duration" in sys.argv:
+        deadline = time.monotonic() + float(sys.argv[sys.argv.index("--duration") + 1])
     log.info("시작: %s", ", ".join(f"{s.name}({s.interval}s)" for s in sources))
 
     next_run = {s.name: 0.0 for s in sources}
@@ -128,9 +132,10 @@ def main() -> None:
                 delay = min(src.interval * 2 ** min(fails[src.name], 5), 600)
                 log.warning("[%s] 조회 실패(%d회): %s", src.name, fails[src.name], e)
             next_run[src.name] = time.monotonic() + delay
-        if once:
+        if once or (deadline and time.monotonic() >= deadline):
             break
         time.sleep(1)
+    state.save()
 
 
 if __name__ == "__main__":

@@ -34,6 +34,12 @@ python3 bot.py
 
 설정 항목은 `.env.example`에 설명되어 있습니다 (채널 분리, 멘션, 지역 필터 등).
 
+## GitHub Actions로 돌리기
+
+`.github/workflows/alerts.yml`은 한 번 시작하면 약 5시간 동안 계속 감시하고, 끝날 때 스스로
+다음 실행을 시작합니다. 저장소 Secrets에 `DISCORD_WEBHOOK_URL`을 등록한 뒤 Actions 탭에서
+**Run workflow**를 한 번 누르면 됩니다. 실행이 실패해 고리가 끊기면 다시 한 번 눌러 주세요.
+
 ## 테스트
 
 ```bash
